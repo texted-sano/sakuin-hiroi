@@ -518,6 +518,18 @@ th { position: sticky; top: 0; z-index: 1; background: var(--head); color: var(-
 .result-table.cc-10 td:nth-child(10) > *,
 .result-table.cc-11 td:nth-child(11) > *,
 .result-table.cc-12 td:nth-child(12) > * { display: none; }
+.result-table.cc-13 th:nth-child(13), .result-table.cc-13 td:nth-child(13) { width: 18px; min-width: 18px; max-width: 18px; padding-left: 2px; padding-right: 2px; font-size: 0; overflow: hidden; }
+.result-table.cc-13 th:nth-child(13)::after { content: "▸"; font-size: 11px; opacity: 1; }
+.result-table.cc-13 td:nth-child(13) > * { display: none; }
+td.c-yomi { white-space: nowrap; }
+.no-yomi .c-yomi { display: none; }
+.out-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.out-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) 3.2em auto auto; align-items: center; gap: 6px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; }
+.out-list li.off { opacity: .55; }
+.out-list .out-col { font-family: var(--font-num); color: var(--muted); text-align: right; }
+.out-list button { min-height: 22px; padding: 0 6px; font-size: 11px; }
+td.c-yomi .yomi-cand { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+td.c-yomi button { font-size: 10px; padding: 0 6px; min-height: 18px; }
 .cell-editor .ex-label { display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: var(--muted); }
 .cell-editor .ex-label input { font-size: 12px; min-height: 24px; }
 .term-ex { display: block; margin-top: 2px; font-size: 10px; font-weight: 400; color: var(--muted); }
@@ -760,6 +772,10 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
             <p class="msg warn" id="state-warn" hidden></p>
             <button class="primary" id="btn-restore" hidden disabled>このPDFで作業状態を復元</button>
           </div>
+          <div class="row">
+            <button class="grow" id="btn-load-json">作業状態（JSON）を読み込む</button>
+            <input type="file" id="file-json" accept=".json,application/json" hidden>
+          </div>
           <div id="column-map" hidden>
             <div style="display:flex;flex-direction:column;gap:5px">
               <div class="prop"><label class="prop-label" for="map-sheet">シート</label><select id="map-sheet"></select></div>
@@ -772,6 +788,8 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
               <div class="prop"><label class="prop-label" for="map-pending">保留</label><select id="map-pending" data-role="pending"></select></div>
               <div class="prop"><label class="prop-label" for="map-fixes">訂正箇所</label><select id="map-fixes" data-role="fixes"></select></div>
               <div class="prop"><label class="prop-label" for="map-exclNote">対象外の理由</label><select id="map-exclNote" data-role="exclNote"></select></div>
+              <div class="prop"><label class="prop-label" for="map-yomi">読み仮名</label><select id="map-yomi" data-role="yomi"></select></div>
+              <div class="prop"><label class="prop-label" for="map-sortNote">並び替え</label><select id="map-sortNote" data-role="sortNote"></select></div>
               <label class="check top"><input type="checkbox" id="opt-header" checked><span>保存時に見出し行を書き込む</span></label>
               <p class="note" id="header-note"></p>
               <p class="note" id="map-info"></p>
@@ -840,7 +858,7 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
             <ul class="setup-list">
               <li>LM Studio：「Developer」でサーバーを起動し、「Enable CORS」をオンにします。</li>
               <li>Ollama：環境変数 <code>OLLAMA_ORIGINS</code> に <code id="llm-origin-ollama"></code> を設定して起動し直します。</li>
-              <li>AIには用語と前後の文だけを送ります。送り先はこのパソコンのサーバーだけです。</li>
+              <li>AIには用語と前後の文だけを送ります。送り先は、上の「サーバーURL」に指定したサーバーだけです。</li>
               <li>AIの判定は提案として表示し、「反映」を押すまでは結果を変えません。</li>
             </ul>
           </details>
@@ -860,11 +878,63 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
           <p class="note" id="pdf-export-note"></p>
         </div>
       </section>
+      <section class="psec" id="sec-yomi">
+        <h2 class="psec-title"><span class="no">8</span>読みと50音順</h2>
+        <div class="psec-body">
+          <p class="note">用語の読みを、読みリスト（1行に「語<code>TAB</code>読み」）から流し込みます。リストに同じ語があればその読みを使い、かなだけの用語はそのまま読みにします。どちらにも当たらない用語は「読み不明」になるので、結果の表の「読み仮名」の欄（用語の右隣）をダブルクリックして入力します。</p>
+          <div class="yomi-slot" data-slot="base">
+            <p class="sub-title">基本の読みリスト</p>
+            <p class="msg" id="yomi-info-base"></p>
+            <div class="row">
+              <button class="grow" data-yomi-file="base">ファイルを選ぶ</button>
+              <button class="grow" data-yomi-url="base">URLから取得</button>
+              <button class="quiet" data-yomi-clear="base">外す</button>
+            </div>
+            <input type="text" id="yomi-url-base" placeholder="https://github.com/…/yomi-dict.tsv" autocomplete="off">
+            <input type="file" id="file-yomi-base" accept=".tsv,.txt,.csv,text/plain" hidden>
+          </div>
+          <div class="yomi-slot" data-slot="user">
+            <p class="sub-title">自作の読みリスト（基本より優先）</p>
+            <p class="msg" id="yomi-info-user"></p>
+            <div class="row">
+              <button class="grow" data-yomi-file="user">ファイルを選ぶ</button>
+              <button class="grow" data-yomi-url="user">URLから取得</button>
+              <button class="quiet" data-yomi-clear="user">外す</button>
+            </div>
+            <input type="text" id="yomi-url-user" placeholder="https://github.com/…/yomi-user.tsv" autocomplete="off">
+            <input type="file" id="file-yomi-user" accept=".tsv,.txt,.csv,text/plain" hidden>
+          </div>
+          <p class="msg" id="yomi-status"></p>
+          <div class="row">
+            <button class="grow" id="btn-yomi-filter">読みが不明な用語だけ表示</button>
+          </div>
+          <button id="btn-yomi-export">手入力した読みを自作リストに加えて書き出す</button>
+          <div class="prop">
+            <label class="prop-label" for="opt-order">50音順</label>
+            <select id="opt-order">
+              <option value="">並び替えない</option>
+              <option value="sort">保存時に50音順に並び替える</option>
+              <option value="check">並び順の誤りを指摘する（並び替えない）</option>
+            </select>
+          </div>
+          <p class="note" id="sort-note"></p>
+        </div>
+      </section>
+      <section class="psec" id="sec-output">
+        <h2 class="psec-title"><span class="no">9</span>Excelに出力する列</h2>
+        <div class="psec-body">
+          <p class="note" id="out-mode-note"></p>
+          <ol class="out-list" id="out-list"></ol>
+          <button id="btn-out-reset">アプリの表と同じ順に並べる</button>
+          <p class="note" id="out-info"></p>
+        </div>
+      </section>
     </div>
     <div class="side-foot">
       <button class="primary big" id="btn-run" disabled>検索して転記</button>
       <button class="big" id="btn-save" disabled>結果をExcelで保存</button>
       <button class="big" id="btn-save-pdf" disabled>枠付きPDFを保存</button>
+      <button id="btn-save-json" disabled>作業状態をJSONで保存</button>
     </div>
   </aside>
 
@@ -909,7 +979,7 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
         </div>
         <div class="table-scroll">
           <table class="result-table" id="result-table">
-            <thead id="result-head"><tr><th>行</th><th>用語</th><th>対象フォント</th><th>確定ページ</th><th>申し送り</th><th>対象外</th><th>判定</th><th>AI</th><th>保留</th><th>備考</th><th>対象外の理由</th><th>訂正箇所</th></tr></thead>
+            <thead id="result-head"><tr><th>行</th><th>用語</th><th>対象フォント</th><th>確定ページ</th><th>申し送り</th><th>対象外</th><th>判定</th><th>AI</th><th>保留</th><th>備考</th><th>対象外の理由</th><th>訂正箇所</th><th class="c-yomi">読み仮名</th></tr></thead>
             <tbody id="result-body"></tbody>
           </table>
         </div>
@@ -1004,6 +1074,7 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
       <button data-target="g-resume">続きから作業する</button>
       <button data-target="g-terms">用語を直す・追加する</button>
       <button data-target="g-pdf">枠付きPDFで納品する</button>
+      <button data-target="g-yomi">読みと50音順</button>
       <button data-target="g-ai">AIに任せる（任意）</button>
       <button data-target="g-trouble">困ったとき</button>
     </nav>
@@ -1048,7 +1119,7 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
         <h3>基本の流れ（新しくリストを作る）</h3>
         <ol class="guide-steps">
           <li><span class="step-no">1</span><div><b>PDFを読み込む</b><p>PDFを画面のどこかにドロップします（「1 PDF」をクリックして選んでもかまいません）。文字を読み取れるPDFかを判定し、予想される抽出精度を表示します。精度が「低」のときは、PDFを書き出し直してください。</p><p class="tip">PDFとExcelは、いっしょにドロップしても読み込めます。</p></div></li>
-          <li><span class="step-no">2</span><div><b>ノンブル（ページ番号）の位置を指定する</b><p>「2 ノンブル・検索範囲」の「ノンブルの位置を指定」を押します。見開きでページが表示されるので、ノンブルの数字をドラッグで囲みます。左右でノンブルの位置が違う本は、「左ページ」「右ページ」に切り替えてそれぞれ囲みます。</p><p class="tip">Excelに書き込むページ番号は、ここで囲んだ数字です。ノンブルがないページ（扉など）は検索から外れます。</p></div></li>
+          <li><span class="step-no">2</span><div><b>ノンブル（ページ番号）の位置を指定する</b><p>「2 ノンブル・検索範囲」の「ノンブルの位置を指定」を押します。見開きでページが表示されるので、ノンブルの数字をドラッグで囲みます。画面を開いたときは「左ページ」が選ばれています。左右でノンブルの位置が違う本は、「左ページ」「右ページ」でそれぞれ囲みます。左右で同じ位置の本は、「共通」に切り替えてから囲みます。</p><p class="tip">Excelに書き込むページ番号は、ここで囲んだ数字です。ノンブルがないページ（扉など）は検索から外れます。</p></div></li>
           <li><span class="step-no">3</span><div><b>検索する範囲とページを決める</b><p>柱（ページ上の章名など）を拾わないように、「検索範囲を指定」で本文の部分だけを囲みます。「検索するページ」には本文のページ（例：<code>1-250</code>）を入れ、索引のページを外します。</p></div></li>
           <li><span class="step-no">4</span><div><b>対象のフォントを選ぶ（必要なとき）</b><p>「太字の語だけを索引に拾う」本なら、「3 対象のフォント」で「本文中の太字」などを押します。PDFにあるフォント・文字サイズ・色ごとに、拾うかどうかを選べます。</p><p class="tip">検索した後に変えても、検索し直さずに結果へすぐ反映されます。PDFを見ながら調整できます。</p></div></li>
           <li><span class="step-no">5</span><div><b>Excelを読み込み、列を確かめる</b><p>用語のExcelを読み込み、「4 索引用語のExcel」で列を確認します。初期値は次のとおりです。</p>
@@ -1109,6 +1180,7 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
           <li>前回とページ数が違うPDFを読み込むと、自動では続けずに知らせます。</li>
         </ul>
         <p class="tip">作業の途中でも、こまめに「結果をExcelで保存」しておくと安心です。保存していない作業があるときにタブを閉じようとすると、確認が出ます。</p>
+        <p><b>Excelに保存できないとき：</b>左下の「作業状態をJSONで保存」で、作業状態をJSONファイルに残せます。JSONには索引用語のExcelも入っているので、続きをするときは<b>PDFとJSONだけ</b>を読み込めば再開できます（「4 索引用語のExcel」の「作業状態（JSON）を読み込む」で選ぶか、PDFとJSONをいっしょにドロップします）。</p>
       </section>
 
       <section id="g-terms">
@@ -1128,6 +1200,23 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
           <li>枠はPDFの注釈（コメント）として入ります。Acrobatなどで移動・削除でき、コメントの一覧に用語とページが出ます。</li>
           <li>どの扱いに枠を付けるかは、左の「7 枠付きPDFの出力」で選べます（初期値は確定と申し送り）。</li>
         </ul>
+      </section>
+
+      <section id="g-yomi">
+        <h3>読みと50音順</h3>
+        <p class="lead">用語の読みを読みリストから流し込み、保存するExcelを読みの50音順に並べ替えられます。</p>
+        <ul>
+          <li><b>読みリスト：</b>「8 読みと50音順」で、読みリスト（1行に「語<code>TAB</code>読み」の .tsv／.csv／.txt）を読み込みます。アプリと同じフォルダに置いた <code>yomi-dict.tsv</code> を「ファイルを選ぶ」で選ぶか、GitHubに置いたファイルのURLを入れて「URLから取得」を押します。一度読み込んだリストはブラウザに記憶し、次回も使います。</li>
+          <li><b>流し込みの順番：</b>手入力した読み → Excelの「読み」の列 → 自作の読みリスト → 基本の読みリスト → かなだけの用語はそのまま、の順に探します。括弧の中は除いて探します。</li>
+          <li><b>読み不明：</b>どれにも当たらない用語は「読み不明」になります。結果の表の上の「読み不明」で絞り込み、「読み仮名」の欄（用語の右隣）をダブルクリックして入力します。リストの語を組み合わせた候補が出ているときは、「使う」で採用できます。</li>
+          <li><b>別読みあり：</b>リストにほかの読みもある語には「別読みあり」の札が付きます。札にマウスを重ねると、ほかの読みが出ます。</li>
+          <li><b>自作リストに残す：</b>「手入力した読みを自作リストに加えて書き出す」で <code>yomi-user.tsv</code> を書き出します。フォルダやGitHubのファイルを置き換えると、ほかの本でも使えます。</li>
+          <li><b>50音順に並び替える：</b>「50音順」で「保存時に50音順に並び替える」を選んで保存すると、用語の行を並べ替えます。移動した行は「並び替え」の列に「元は12行目」のように書き、用語と「並び替え」のセルを水色で塗ります。読みが不明な用語は末尾にまとめ、「読み仮名」のセルを薄い赤で塗ります。</li>
+          <li><b>並び順の誤りを指摘する：</b>「並び順の誤りを指摘する（並び替えない）」を選ぶと、行は動かさず、50音順になっていない行の「並び替え」の列に「「産業革命」（3行目）の後ろへ」のように書き、黄色で塗ります。動かす行がいちばん少なくなるように指摘します。</li>
+          <li><b>突合せ校正：</b>並び替え・誤りの指摘のどちらも使えます。「変更点」の列にも同じ内容を書きます。</li>
+          <li><b>書き込む列：</b>「9 Excelに出力する列」で、書き込む列のオン／オフと順番を変えられます。読みリストを読み込んでいるときの初期設定はアプリの結果の表と同じ順（用語の右隣に読み仮名、確定ページ…）、読み込んでいないときは従来の列配置（C列 確定ページ、D列 申し送りページ…）で、読み仮名と並び替えの列は書き込みません。</li>
+        </ul>
+        <p class="tip">数式・入力規則・結合セルなどのあるシートは、行を動かすと崩れるおそれがあるため並べ替えません（保存前に確認が出て、誤りの指摘だけにできます）。</p>
       </section>
 
       <section id="g-ai">
@@ -1189,8 +1278,8 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
       <div>
         <p class="group-title">枠を指定するページ</p>
         <div class="seg" id="ed-target">
-          <button data-value="common" aria-pressed="true">共通</button>
-          <button data-value="left" aria-pressed="false">左ページ</button>
+          <button data-value="common" aria-pressed="false">共通</button>
+          <button data-value="left" aria-pressed="true">左ページ</button>
           <button data-value="right" aria-pressed="false">右ページ</button>
         </div>
         <p class="note" style="margin-top:6px" id="ed-target-note"></p>
@@ -1315,7 +1404,36 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>
 const USER_SETTINGS = {
   defaultColumns: { term: 2, pages: 3, held: 4, note: 5, excluded: 6, pending: 7, fixes: 8, exclNote: 9 },
-  headerWords: ["用語", "単語", "語句", "索引語", "さくいん", "索引", "項目", "ページ", "頁", "備考", "申し送り", "保留", "訂正箇所", "対象外の理由"],
+  headerWords: ["用語", "単語", "語句", "索引語", "さくいん", "索引", "項目", "ページ", "頁", "備考", "申し送り", "保留", "訂正箇所", "対象外の理由", "読み", "よみ", "読み仮名", "よみがな", "ふりがな", "フリガナ", "並び替え"],
+  yomiHeaderWords: ["読み", "よみ", "読み仮名", "よみがな", "ふりがな", "フリガナ", "読みがな", "かな", "カナ"],
+  sortNoteHeaderWords: ["並び替え"],
+  headerSynonyms: {
+    pages: ["確定ページ", "ページ", "頁", "掲載ページ", "該当ページ", "ノンブル"],
+    held: ["申し送りページ", "申し送り"],
+    excluded: ["対象外ページ", "対象外"],
+    note: ["備考"],
+    pending: ["保留"],
+    fixes: ["訂正箇所"],
+    exclNote: ["対象外の理由"],
+    yomi: ["読み仮名", "読み", "よみ", "よみがな", "読みがな", "ふりがな", "フリガナ"],
+    sortNote: ["並び替え", "並び順"]
+  },
+  orderFill: "FFFFE699",
+  yomi: {
+    dbName: "sakuin-hiroi",
+    dbStore: "yomi",
+    slots: ["user", "base"],
+    maxSegment: 16,
+    kanaChars: /^[ぁ-ゖァ-ヺーゝゞヽヾ・･＝=―‐‑–—\-\s]+$/,
+    dropChars: /[・･＝=―‐‑–—\-\s]/g,
+    dropChar: /^[・･＝=―‐‑–—\-\s]$/,
+    githubBlob: /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/,
+    exportName: "yomi-user.tsv"
+  },
+  sortFill: "FFDDEBF7",
+  yomiUnknownFill: "FFFCE4D6",
+  stateJsonKind: "sakuin-hiroi-state",
+  base64Chunk: 32768,
   extraColumns: 3,
   compoundMaxSpan: 8,
   outputSuffixPattern: /(_さくいん|_\d{8})+$/,
@@ -1389,6 +1507,9 @@ const USER_SETTINGS = {
   pickMinSize: 0.004,
   guideSpyOffset: 80,
   searchSeparators: "・･=＝―‐‑–—-",
+  listPageSeparators: /[、，・･;；]/g,
+  listPageBlank: /^[\s\-—―–ー‐−]*$/,
+  editorDefaultTarget: { nombre: "left", area: "common" },
   titleSuffixes: ["首相", "大統領", "副大統領", "国王", "女王", "王妃", "皇帝", "皇后", "大王", "王", "教皇", "法王", "総統", "書記長", "主席", "国家主席", "首席", "将軍", "提督", "元帥", "博士", "氏", "夫人", "外相", "蔵相", "国務長官", "大使", "司令官", "総督", "枢機卿", "公", "卿", "師", "首長", "議長", "党首"],
   qualifierWindow: 24,
   spatial: { maxItemChars: 3, maxGap: 2.5, align: 0.35, sizeTol: 0.15, gapGrow: 1.8 },
@@ -1411,9 +1532,10 @@ const USER_SETTINGS = {
     pending: ["4"]
   },
   reservedKeys: ["Escape", "Tab", "Shift+Tab", "Ctrl+C", "Ctrl+V", "Ctrl+X", "Ctrl+Z", "Ctrl+S", "Ctrl+P", "Ctrl+W", "Ctrl+R", "F5", "Meta+C", "Meta+V", "Meta+Q", "Meta+W", "Meta+R"],
-  maxTableColumns: 12,
+  maxTableColumns: 13,
   colMinWidth: 36,
   colFoldedWidth: 18,
+  colDefaultWidth: 90,
   pagePrefixes: { before: ["巻頭", "口絵"], after: ["巻末", "付録"] },
   pageGroupSpan: 100000,
   guideNavLockMs: 1200,
@@ -1446,6 +1568,7 @@ const USER_SETTINGS = {
     matching: "検索中…",
     done: (terms, pages) => `完了：用語 ${terms}件を ${pages}ページから検索しました。用語をクリックするとPDFの該当箇所を確認できます。`,
     saved: (name) => `${name} を保存しました。`,
+    saveError: (detail) => `Excelを保存できませんでした（${detail}）。もう一度「結果をExcelで保存」を押してください。続けて失敗する場合は、「作業状態をJSONで保存」で作業を残してから、読み込んだExcelを開き直してください。`,
     pdfError: "PDFを読み込めませんでした。ファイルが壊れていないか、パスワード保護されていないか確認してください。",
     xlsxError: "Excelを読み込めませんでした。.xlsx形式で保存し直してから選んでください（.xlsは非対応）。",
     noTerms: "指定した列・行に用語がありません。用語の列と開始行を確認してください。",
@@ -1568,6 +1691,8 @@ const USER_SETTINGS = {
     actApplyList: "リストの内容を反映中…",
     actApplyAi: "AIの提案を反映中…",
     actRestore: "前回の状態を反映中…",
+    actYomi: "読みを流し込み中…",
+    actYomiFetch: "読みリストを取得中…",
     actSave: "Excelを書き出し中…",
     actPdfMark: (d, total) => `PDFに枠を書き込み中… ${d} / ${total}`,
     actPdfSave: "PDFを書き出し中…",
@@ -1610,7 +1735,9 @@ const USER_SETTINGS = {
       listBase: "突合せ確認", listBaseOn: "リストを基準に突き合わせ", listBaseOff: "アプリの判定で転記",
       colPending: "保留", colFixes: "訂正箇所", colExclNote: "対象外の理由",
       aiModel: "AI校正のモデル", aiNone: "使用なし",
-      instruction: "AIへの作業指示", ruleChanges: "指示によるAIの振り分け"
+      instruction: "AIへの作業指示", ruleChanges: "指示によるAIの振り分け",
+      colYomi: "読み仮名", colSortNote: "並び替え", sort: "50音順", sortOn: "保存時に並び替える", sortOff: "並び替えない", sortCheck: "並び順の誤りを指摘する（並び替えない）", output: "Excelに出力する列", outOff: "出力しない",
+      yomi: "読み", yomiLists: "読みリスト"
     },
     stateInfo: (at, pdf, pages, terms) => `前回の作業状態が含まれています（${at} 保存、${pdf}・${pages}ページ、用語 ${terms}件）。`,
     stateNeedPdf: "同じPDFを読み込むと、自動で続きから始めます。",
@@ -1663,7 +1790,7 @@ const USER_SETTINGS = {
     proofNotFound: "PDFのこのページにこの語が見つからない",
     proofNoPage: "PDFにないページ（ノンブルが見つからない）",
     proofHeads: { pending: "変更前（確定）", fixes: "変更点" },
-    proofHeaderLabels: { after: "【変更後】確定ページ", held: "【変更後】申し送り", excluded: "【変更後】対象外", diff: "変更点", reason: "変更点の理由", note: "【変更後】備考" },
+    proofHeaderLabels: { yomi: "読み仮名", after: "【変更後】確定ページ", held: "【変更後】申し送り", excluded: "【変更後】対象外", diff: "変更点", reason: "変更点の理由", note: "【変更後】備考", sortNote: "並び替え" },
     filterChanged: "変更あり",
     listBaseNoteEmpty: "リストにページが書かれていないため、アプリの判定で転記します。",
     listBaseNoteOn: (n, total) => `リストにページの記載がある用語：${total}件中 ${n}件。リストを基準にし、検索結果との過不足は「保留」の列に分けて転記します。リストの確定・申し送り・対象外の列は、振り分けるまで変えません。`,
@@ -1698,8 +1825,10 @@ const USER_SETTINGS = {
     hitLabel: (w) => `「${w}」の操作メニューを開く`,
     hitTitle: (w, style) => `${w}（${style}）`,
     viewerHint: "強調した箇所をクリックすると、ページの扱いや書式ごとの対象外を選べます。",
-    headerLabels: { term: "用語", pages: "確定ページ", held: "申し送りページ", excluded: "対象外ページ", note: "備考", pending: "保留", fixes: "訂正箇所", exclNote: "対象外の理由" },
+    headerLabels: { term: "用語", pages: "確定ページ", held: "申し送りページ", excluded: "対象外ページ", note: "備考", pending: "保留", fixes: "訂正箇所", exclNote: "対象外の理由", yomi: "読み仮名", sortNote: "並び替え" },
     headerNoteInsert: "1行目に見出し行を挿入して保存します（データは1行下にずれます）。",
+    headerNoteSkip: "このシートには数式・入力規則・条件付き書式・テーブル・画像・フィルターなどがあり、行を挿入すると崩れるおそれがあるため、見出し行は挿入せずに保存します。",
+    headerSkipped: "シートを崩さないよう、見出し行は挿入しませんでした。",
     headerNoteOverwrite: (row) => `${row}行目の見出しを、確定ページ・申し送りページ・対象外ページ・備考に書き換えて保存します。`,
     detach: "別ウィンドウ",
     fold: "折りたたむ",
@@ -1757,9 +1886,11 @@ const USER_SETTINGS = {
     columnNone: "（書き込まない）",
     columnLabel: (letter, header) => header ? `${letter}列：${header}` : `${letter}列`,
     mapInfo: (n, sheet) => `「${sheet}」から用語 ${n}件を読み込みました。`,
+    listPageInvalidItem: (row, col, text) => `${row}行目${col}列「${text}」`,
+    listPageInvalid: (items) => `ページの欄に読み取れない書き方があります（${items}）。読み取れたページだけを使います。セルの書き方を確かめてください。`,
     resultTitle: "結果",
     sampleBadge: "見本",
-    filterCols: [["all", "すべての列"], ["term", "用語"], ["pages", "確定ページ"], ["held", "申し送り"], ["excluded", "対象外"], ["note", "備考"], ["exclNote", "対象外の理由"], ["fixes", "訂正箇所"], ["pending", "保留"]],
+    filterCols: [["all", "すべての列"], ["term", "用語"], ["pages", "確定ページ"], ["held", "申し送り"], ["excluded", "対象外"], ["note", "備考"], ["exclNote", "対象外の理由"], ["fixes", "訂正箇所"], ["pending", "保留"], ["yomi", "読み仮名"]],
     filterShown: (n, total) => `${total}件中 ${n}件を表示`,
     colWidthTitle: "ドラッグで列の幅を変更（ダブルクリックで元の幅）",
     filterAll: "すべて", filterOk: "確定", filterReview: "要確認", filterNone: "見つからず", filterPending: "保留あり",
@@ -1847,7 +1978,69 @@ const USER_SETTINGS = {
     cellEdited: (term, col) => `「${term}」の${col}を手修正しました。`,
     cellReverted: (term, col) => `「${term}」の${col}を自動の内容に戻しました。`,
     editPagesRemovedExcluded: "対象外の列から消したページは、アプリの判定に戻しました。",
-    colName: { term: "用語", pages: "確定ページ", held: "申し送り", excluded: "対象外", note: "備考", exclNote: "対象外の理由", fixes: "訂正箇所" },
+    colName: { term: "用語", pages: "確定ページ", held: "申し送り", excluded: "対象外", note: "備考", exclNote: "対象外の理由", fixes: "訂正箇所", yomi: "読み仮名" },
+    filterYomi: "読み不明",
+    yomiSource: { dict: "読みリスト", alt: "読みリスト・別読みあり", kana: "かな", list: "Excelの読み", manual: "手入力" },
+    yomiUnknown: "不明",
+    yomiCandidate: (y) => `候補：${y}`,
+    yomiUse: "使う",
+    yomiUseTitle: "辞書の語を組み合わせて作った候補です。正しければ押して読みに採用します。",
+    yomiAltsTitle: (alts) => `ほかの読み：${alts}`,
+    yomiInvalid: "読みは、ひらがな・カタカナで入力してください。",
+    yomiSet: (term, y) => `「${term}」の読みを「${y}」にしました。`,
+    yomiCleared: (term) => `「${term}」の手入力の読みを消し、辞書などからの読みに戻しました。`,
+    yomiSlot: { base: "基本の読みリスト", user: "自作の読みリスト" },
+    yomiSlotNone: "未設定",
+    yomiSlotInfo: (name, n, at) => `${name}（${n.toLocaleString()}語、${at}に読み込み）`,
+    yomiLoading: (slot) => `${slot}を読み込み中…`,
+    yomiLoaded: (slot, n) => `${slot}を読み込みました（${n.toLocaleString()}語）。`,
+    yomiLoadError: (slot, detail) => `${slot}を読み込めませんでした（${detail}）。`,
+    yomiEmpty: "語と読みの行が見つかりません。1行に「語<TAB>読み」の形で書いたファイル（.tsv／.csv／.txt）を選んでください。",
+    yomiNeedUrl: "読みリストのURLを入力してください（GitHubのファイルのURL、またはraw.githubusercontent.comのURL）。",
+    yomiCleared2: (slot) => `${slot}を外しました。`,
+    yomiStats: (c) => `読み：読みリストで一致 ${c.dict}・かな ${c.kana}・Excelの読み ${c.list}・手入力 ${c.manual}・不明 ${c.none}（候補あり ${c.cand}）`,
+    yomiNoResults: "検索して転記すると、用語ごとに読みを流し込みます。",
+    yomiExported: (name, n) => `${name} を書き出しました（自作の読みリスト ${n.toLocaleString()}語）。同じフォルダやGitHubのファイルを置き換えると、次回からも使えます。`,
+    yomiNothingToExport: "手入力した読みがありません。",
+    yomiUserHeader: "# さくいん拾い 自作の読みリスト（書式：語<TAB>読み<TAB>ほかの読み）",
+    yomiDropHere: "読みリスト（.tsv／.csv／.txt）は「8 読みと50音順」の欄から読み込んでください。",
+    orderNote: {
+      none: "保存するExcelの行の並びは変えません。",
+      sort: "保存するExcelで、用語の行を読みの50音順（JIS X 4061にもとづく順）に並べ替えます。移動した行は「並び替え」の列に元の行を書き、用語と「並び替え」のセルを水色で塗ります。突合せ校正では「変更点」にも書きます。",
+      check: "行は動かさず、50音順になっていない行を探して「並び替え」の列に「「○○」（12行目）の後ろへ」のように書き、用語と「並び替え」のセルを黄色で塗ります。突合せ校正では「変更点」にも書きます。動かす行がなるべく少なくなるように指摘します。"
+    },
+    sortMoved: (from) => `元は${from}行目`,
+    sortDiff: (text) => `並び替え：${text}`,
+    orderAfter: (term, row) => `並び順の誤り：「${term}」（${row}行目）の後ろへ`,
+    orderFirst: (term, row) => term ? `並び順の誤り：先頭（「${term}」（${row}行目）の前）へ` : "並び順の誤り：先頭へ",
+    orderDiff: (text) => text.startsWith("並び順") ? text : `並び順：${text}`,
+    orderUnknown: "読み不明のため並び順を確認できず",
+    checkDone: (n, unknown) => `並び順を確かめました（誤り ${n}行${unknown ? `、読み不明 ${unknown}行` : ""}。「並び替え」の列に黄色で印を付けています）。`,
+    outDuplicate: "Excelに出力する列が重なっています。「9 Excelに出力する列」を確かめてください。",
+    outOverlapTerm: "Excelに出力する列が用語の列と重なっています。「9 Excelに出力する列」で並べ直してください。",
+    outOverlapProof: "突合せ校正で出力する列が、お客さんのリストの列と重なっています。「9 Excelに出力する列」で並べ直してください。",
+    outModeNormal: "通常の保存で書き込む列です。チェックを外した列は書き込みません。↑↓で並べ替えると、列の位置が入れ替わります（元の列にあった内容は、新しい位置へ移します）。",
+    outModeProof: "突合せ校正の保存で、リストの右側に追加する列です。お客さんのリストの列は書き換えません。",
+    outReset: "アプリの表と同じ順に並べる",
+    outUp: "上へ（左の列へ）",
+    outDown: "下へ（右の列へ）",
+    outNoWorkbook: "索引用語のExcelを読み込むと設定できます。",
+    outChanged: "Excelに出力する列を変えました。",
+    sortUnknownTail: "読み不明のため末尾へ",
+    sortConfirmTitle: "読みが不明な用語があります",
+    sortConfirm: (n) => `読みが不明な用語が ${n}件あります。\nこのまま保存すると、読みが不明な用語は末尾にまとめて並べます（「並び替え」の列に印を付けます）。\n先に読みを入れる場合は「やめる」を押し、「読み不明」で絞り込んでください。`,
+    sortConfirmOk: "末尾にまとめて保存",
+    sortBlockedTitle: "50音順に並び替えられません",
+    sortBlocked: "このシートには数式・入力規則・条件付き書式・テーブル・画像・フィルター、または用語の行にかかる結合セルなどがあり、行を並べ替えると崩れるおそれがあります。\n並べ替えずに、並び順の誤りを「並び替え」の列に書いて保存しますか？",
+    sortBlockedOk: "誤りの指摘だけして保存",
+    sortDone: (moved, tail) => `50音順に並び替えました（移動 ${moved}行${tail ? `、読み不明で末尾 ${tail}行` : ""}）。`,
+    jsonSaved: (name) => `${name} に作業状態を保存しました。PDFとこのJSONを読み込むと、続きから再開できます（索引用語のExcelもJSONの中に入っています）。`,
+    jsonError: "JSONの作業状態を読み込めませんでした。さくいん拾いで保存したJSONか確かめてください。",
+    jsonWaitExcel: "作業状態（JSON）を読み込みました。このJSONには索引用語のExcelが入っていないため、作業に使ったExcelを読み込むと続きから再開します。",
+    jsonApplied: (name) => `作業状態（${name}）を読み込みました。`,
+    jsonOtherExcel: (saved, now) => `このJSONは「${saved}」で作業したときのものです（いま読み込んでいるのは「${now}」）。用語の名前で対応づけて復元します。`,
+    jsonNeedResults: "検索して転記してから保存できます。",
+    jsonSuffix: "_作業状態.json",
     termSearchCount: (n, total) => `${n} / ${total}`,
     colToggle: (label) => `クリックで「${label}」の列を折りたたむ／広げる`,
     notFound: "PDF内に見つからず。表記ゆれ（漢字／かな、旧字体、送り仮名など）を確認のこと。",
@@ -1920,10 +2113,10 @@ const USER_SETTINGS = {
     ]
   },
   sample: [
-    { row: 2, term: "奴隷", pages: "12, 45, 46, 103", held: "88", status: "review", note: "黒人奴隷という用語も「奴隷」のさくいんに拾うべきか要確認。拾う場合、p.88追加。", exclNote: "" },
-    { row: 3, term: "産業革命", pages: "64, 65, 71", held: "", status: "ok", note: "" },
-    { row: 4, term: "ルター（マルティン）", pages: "30", held: "31", status: "review", note: "括弧内を除いた「ルター」で検索した。\np.31は目視確認で外した。拾う場合、p.31追加。" },
-    { row: 5, term: "囲い込み", pages: "", held: "", status: "none", note: "PDF内に見つからず。表記ゆれ（漢字／かな、旧字体、送り仮名など）を確認のこと。" }
+    { row: 2, term: "奴隷", yomi: "どれい", pages: "12, 45, 46, 103", held: "88", status: "review", note: "黒人奴隷という用語も「奴隷」のさくいんに拾うべきか要確認。拾う場合、p.88追加。", exclNote: "" },
+    { row: 3, term: "産業革命", yomi: "さんぎょうかくめい", pages: "64, 65, 71", held: "", status: "ok", note: "" },
+    { row: 4, term: "ルター（マルティン）", yomi: "るたー", pages: "30", held: "31", status: "review", note: "括弧内を除いた「ルター」で検索した。\np.31は目視確認で外した。拾う場合、p.31追加。" },
+    { row: 5, term: "囲い込み", yomi: "かこいこみ", pages: "", held: "", status: "none", note: "PDF内に見つからず。表記ゆれ（漢字／かな、旧字体、送り仮名など）を確認のこと。" }
   ]
 };
 
@@ -2038,6 +2231,24 @@ class PdfReader {
     return String(raw || "").replace(/^[A-Z]{6}\+/, "").replace(USER_SETTINGS.cmapSuffix, "");
   }
   async load(arrayBuffer, onProgress, isCancelled) {
+    try {
+      return await this.loadDocument(arrayBuffer, onProgress, isCancelled);
+    } catch (err) {
+      await this.reset();
+      throw err;
+    }
+  }
+  async reset() {
+    const doc = this.doc;
+    this.doc = null;
+    this.pages = [];
+    this.dims = [];
+    this.fonts = new Map();
+    this.stats = null;
+    this.fingerprint = "";
+    try { await doc?.destroy(); } catch (_) { }
+  }
+  async loadDocument(arrayBuffer, onProgress, isCancelled) {
     if (this.doc) await this.doc.destroy();
     this.doc = await pdfjsLib.getDocument({
       data: new Uint8Array(arrayBuffer),
@@ -2708,6 +2919,7 @@ class PageRange {
   constructor(text) {
     this.text = String(text || "").trim();
     this.ranges = [];
+    this.invalid = [];
     this.valid = true;
     if (!this.text) return;
     const pre = PageNo.prefixPattern();
@@ -2715,7 +2927,7 @@ class PageRange {
     const re = new RegExp(`^(${pre})?(\\d+)(?:-(${pre})?(\\d+))?$`);
     for (const part of norm.split(/[,、，\s]+/).filter(Boolean)) {
       const m = part.match(re);
-      if (!m) { this.valid = false; continue; }
+      if (!m) { this.valid = false; this.invalid.push(part); continue; }
       const a = PageNo.key(m[1] || "", parseInt(m[2], 10));
       const b = m[4] ? PageNo.key(m[3] || m[1] || "", parseInt(m[4], 10)) : a;
       this.ranges.push([Math.min(a, b), Math.max(a, b)]);
@@ -2792,7 +3004,8 @@ class AreaEditor {
     this.stages = { left: this.$("ed-stage-left"), right: this.$("ed-stage-right") };
     this.canvases = { left: this.$("ed-canvas-left"), right: this.$("ed-canvas-right") };
     this.mode = "nombre";
-    this.target = "common";
+    this.target = USER_SETTINGS.editorDefaultTarget.nombre;
+    this.seenModes = new Set();
     this.spread = 0;
     this.drag = null;
     this.resizeTimer = 0;
@@ -2864,11 +3077,18 @@ class AreaEditor {
     const btn = e.target.closest("button[data-value]");
     if (!btn) return;
     this[key] = btn.dataset.value;
+    if (key === "mode") this.applyDefaultTarget();
     this.refresh();
   }
+  applyDefaultTarget() {
+    if (this.seenModes.has(this.mode)) return;
+    this.seenModes.add(this.mode);
+    this.target = USER_SETTINGS.editorDefaultTarget[this.mode] || "common";
+  }
   async open(mode) {
-    if (this.dialog.open) return;
+    if (this.dialog.open || !this.app.pdfReady) return;
     this.mode = mode;
+    this.applyDefaultTarget();
     this.$("ed-first-side").value = this.app.layout.firstSide;
     this.$("ed-total").textContent = `/ ${this.app.pdf.pages.length}`;
     this.$("ed-page").max = this.app.pdf.pages.length;
@@ -3955,12 +4175,15 @@ class TermResult {
     const ed = this.textEdits;
     const editedCols = [...this.editedCols];
     if (this.entry.edited || this.entry.added || this.ctx.termEdited?.()) editedCols.push("term");
+    const yomi = this.ctx.yomi ? this.ctx.yomi() : null;
+    if (yomi?.source === "manual") editedCols.push("yomi");
     return {
       row: this.entry.row, term: this.entry.term, excludeWords: this.entry.excludeWords || [], searchWords: this.entry.searchWords || [], termChanged: !!(this.entry.edited || this.entry.added), editedCols,
       pages: fmt(adopt), held: fmt(held), excluded: fmt(excluded),
       pending: pendingItems.map(([p, tag]) => t.pendingItem(p, tag.label)).join("、"), pendingCount: pendingItems.length,
       status, note: ed.note ?? noteLines.map((n) => n.text).join("\n"), noteLines, exclNote: ed.exclNote ?? exclNote, fontChoice: this.fontChoice, aiLabel: ai.label, aiCls: ai.cls,
       fixes: ed.fixes ?? (this.ctx.fixes ? this.ctx.fixes(this, raw) : ""), raw,
+      yomi: yomi?.text || "", yomiSource: yomi?.source || "", yomiCandidate: yomi?.candidate || "", yomiAlts: yomi?.alts || [],
       ...(proof ? { proof: true, pending: proof.before, pendingCount: 0, proofDiff: proof.diff, proofReason: proof.reason, fixes: [proof.diff, proof.reason].filter(Boolean).join("\n"), changed: !!proof.diff } : {})
     };
   }
@@ -4082,9 +4305,12 @@ class ExcelIO {
     }
     return { row, term: raw, searchKey: stripped, bracketStripped: stripped !== normalized, list, aliases, qualifier };
   }
-  static parsePages(text) {
-    const r = new PageRange(String(text || "").replace(/[、，]/g, ","));
-    return r.isActive() ? r.numbers() : [];
+  static parsePages(text, onInvalid) {
+    const src = String(text || "");
+    if (USER_SETTINGS.listPageBlank.test(src)) return [];
+    const r = new PageRange(src.replace(USER_SETTINGS.listPageSeparators, ","));
+    if (r.invalid.length) onInvalid?.(r.invalid);
+    return r.ranges.length ? r.numbers() : [];
   }
   static cellText(cell) {
     const v = cell.value;
@@ -4104,9 +4330,37 @@ class ExcelIO {
     this.name = file.name;
     this.workbook = await this.openWorkbook();
     this.savedState = this.readState(this.workbook);
+    this.workbookState = this.savedState;
     this.originalNotes = new Map(this.savedState?.originalNotes || []);
     const first = this.dataSheetIndices()[0] ?? 0;
     this.mapping = { sheet: first, ...USER_SETTINGS.defaultColumns, start: this.detectStart(first) };
+    this.autoColumns(first);
+  }
+  autoColumns(sheetIndex) {
+    const sheet = this.workbook.worksheets[sheetIndex];
+    const header = this.mapping.start > 1 ? sheet.getRow(this.mapping.start - 1) : null;
+    const heads = new Map();
+    if (header) header.eachCell((cell, c) => { const v = ExcelIO.cellText(cell).trim(); if (v) heads.set(c, v); });
+    const syn = USER_SETTINGS.headerSynonyms;
+    const taken = new Set([this.mapping.term]);
+    this.detected = new Set();
+    for (const role of Object.keys(syn)) {
+      const hit = [...heads].find(([c, v]) => !taken.has(c) && syn[role].includes(v));
+      if (!hit) continue;
+      this.mapping[role] = hit[0];
+      taken.add(hit[0]);
+      this.detected.add(role);
+    }
+    for (const role of Object.keys(syn)) {
+      if (this.detected.has(role)) continue;
+      const def = USER_SETTINGS.defaultColumns[role] || 0;
+      this.mapping[role] = def && !taken.has(def) && !heads.has(def) ? def : 0;
+      if (this.mapping[role]) taken.add(this.mapping[role]);
+    }
+  }
+  originalNoteFor(row) {
+    if (this.originalNotes.has(row)) return this.originalNotes.get(row);
+    return this.mapping.note ? ExcelIO.cellText(this.sheet().getRow(row).getCell(this.mapping.note)).trim() : "";
   }
   dataSheetIndices() {
     return this.workbook.worksheets.map((ws, i) => [ws, i]).filter(([ws]) => !ExcelIO.isStateSheet(ws.name)).map(([, i]) => i);
@@ -4184,9 +4438,13 @@ class ExcelIO {
     r++;
     const json = JSON.stringify(state);
     const size = USER_SETTINGS.stateChunk;
-    for (let i = 0, k = 1; i < json.length; i += size, k++, r++) {
+    const isHighSurrogate = (code) => code >= 0xd800 && code <= 0xdbff;
+    for (let i = 0, k = 1; i < json.length; k++, r++) {
+      let end = Math.min(json.length, i + size);
+      if (end < json.length && isHighSurrogate(json.charCodeAt(end - 1))) end--;
       ws.getCell(r, 1).value = `${t.stateDataRowPrefix}${k}`;
-      ws.getCell(r, 2).value = json.slice(i, i + size);
+      ws.getCell(r, 2).value = json.slice(i, end);
+      i = end;
       ws.getCell(r, 2).font = { color: { argb: USER_SETTINGS.stateSheetNoteColor }, size: 8 };
     }
   }
@@ -4212,33 +4470,222 @@ class ExcelIO {
   entries() {
     const sheet = this.sheet();
     const entries = [];
+    this.invalidPages = [];
+    this.dataRoles = new Set();
+    const mapped = ["term", "pages", "held", "excluded", "note", "pending", "fixes", "exclNote", "yomi", "sortNote"].map((k) => this.mapping[k]).filter(Boolean);
     const last = sheet.rowCount;
     for (let r = this.mapping.start; r <= last; r++) {
       const raw = ExcelIO.cellText(sheet.getRow(r).getCell(this.mapping.term)).trim();
       if (!raw) continue;
       const row = sheet.getRow(r);
-      const listOf = (col, tagged) => (col ? ExcelIO.parsePages(tagged ? ExcelIO.stripTags(ExcelIO.cellText(row.getCell(col))) : ExcelIO.cellText(row.getCell(col))) : []);
+      if (mapped.some((c) => row.getCell(c).isMerged)) continue;
+      const report = (col) => (parts) => this.invalidPages.push(USER_SETTINGS.text.listPageInvalidItem(r, TextNormalizer.columnLetter(col), parts.join(" ")));
+      const listOf = (col, tagged) => (col ? ExcelIO.parsePages(tagged ? ExcelIO.stripTags(ExcelIO.cellText(row.getCell(col))) : ExcelIO.cellText(row.getCell(col)), report(col)) : []);
       const list = { adopt: listOf(this.mapping.pages), hold: listOf(this.mapping.held), exclude: listOf(this.mapping.excluded), pending: listOf(this.mapping.pending, true) };
       list.hasAny = list.adopt.length + list.hold.length + list.exclude.length + list.pending.length > 0;
-      entries.push(ExcelIO.makeEntry(r, raw, list));
+      for (const [role, key] of [["pages", "adopt"], ["held", "hold"], ["excluded", "exclude"], ["pending", "pending"]]) if (list[key].length) this.dataRoles.add(role);
+      const entry = ExcelIO.makeEntry(r, raw, list);
+      const yomiText = this.mapping.yomi ? ExcelIO.cellText(row.getCell(this.mapping.yomi)).trim() : "";
+      if (YomiDict.isReading(yomiText)) { entry.yomiList = YomiDict.cleanReading(yomiText); this.dataRoles.add("yomi"); }
+      entries.push(entry);
     }
     return entries;
   }
-  writeHeader(sheet) {
-    let offset = 0;
-    if (this.mapping.start <= 1) {
-      sheet.insertRow(1, []);
-      offset = 1;
+  static rowInsertSafe(wb, sheet) {
+    const plain = `${sheet.name}!`;
+    const quoted = `'${sheet.name.replace(/'/g, "''")}'!`;
+    const refersHere = (text) => { const v = String(text || ""); return v.includes(plain) || v.includes(quoted); };
+    for (const ws of wb.worksheets) {
+      let blocked = false;
+      ws.eachRow((row) => {
+        if (blocked) return;
+        row.eachCell((cell) => {
+          if (!blocked && cell.type === ExcelJS.ValueType.Formula && (ws === sheet || refersHere(cell.formula))) blocked = true;
+        });
+      });
+      if (blocked) return false;
     }
-    const headerRow = sheet.getRow(this.mapping.start <= 1 ? 1 : this.mapping.start - 1);
-    for (const [role, label] of Object.entries(USER_SETTINGS.text.headerLabels)) {
+    if (Object.keys(sheet.dataValidations?.model || {}).length) return false;
+    if (sheet.conditionalFormattings?.length) return false;
+    if (Object.keys(sheet.tables || {}).length) return false;
+    if (sheet.getImages?.().length) return false;
+    if (sheet.autoFilter) return false;
+    if (sheet.pageSetup?.printArea || sheet.pageSetup?.printTitlesRow) return false;
+    return !(wb.definedNames?.model || []).some((n) => (n.ranges || []).some(refersHere));
+  }
+  canInsertHeader() {
+    return !!this.workbook && ExcelIO.rowInsertSafe(this.workbook, this.sheet());
+  }
+  insertTopRow(wb, sheet) {
+    if (!ExcelIO.rowInsertSafe(wb, sheet)) { this.headerSkipped = true; return false; }
+    const merges = [...(sheet.model.merges || [])];
+    for (const m of merges) sheet.unMergeCells(m);
+    sheet.insertRow(1, []);
+    for (const m of merges) sheet.mergeCells(m.replace(/(\$?[A-Z]+\$?)(\d+)/g, (_, col, row) => `${col}${parseInt(row, 10) + 1}`));
+    return true;
+  }
+  static OUTPUT_ROLES = {
+    normal: ["yomi", "pages", "held", "excluded", "pending", "note", "exclNote", "fixes", "sortNote"],
+    proof: ["yomi", "after", "held", "excluded", "diff", "note", "reason", "sortNote"]
+  };
+  static LEGACY_PROOF_ORDER = ["after", "held", "excluded", "diff", "reason", "note"];
+  static outputLabel(kind, role) {
+    const t = USER_SETTINGS.text;
+    return (kind === "proof" ? t.proofHeaderLabels : t.headerLabels)[role] || role;
+  }
+  usedColumns() {
+    const sheet = this.sheet();
+    const used = new Set();
+    const from = Math.max(1, this.mapping.start - 1);
+    for (let r = from; r <= sheet.rowCount; r++) {
+      sheet.getRow(r).eachCell((cell, c) => { if (ExcelIO.cellText(cell).trim()) used.add(c); });
+    }
+    return used;
+  }
+  ownedColumns() {
+    const owned = new Set();
+    const saved = this.workbookState?.mapping;
+    for (const role of ExcelIO.OUTPUT_ROLES.normal) {
       const col = this.mapping[role];
-      if (!col) continue;
-      const cell = headerRow.getCell(col);
-      if (role !== "term" || !ExcelIO.cellText(cell).trim()) cell.value = label;
-      cell.font = { ...(cell.font || {}), bold: true };
+      if (col && (this.detected?.has(role) || this.dataRoles?.has(role) || (saved && saved[role] === col))) owned.add(col);
     }
-    return offset;
+    owned.delete(this.mapping.term);
+    return owned;
+  }
+  customerColumns(kind) {
+    const used = this.usedColumns();
+    const out = new Set([this.mapping.term]);
+    if (kind === "proof") {
+      const ours = new Set(ExcelIO.columnsOf(this.savedOutput("proof")));
+      for (const c of used) if (!ours.has(c)) out.add(c);
+      for (const role of ["pages", "held", "excluded", "pending"]) if (this.mapping[role] && (this.dataRoles?.has(role) || this.detected?.has(role))) out.add(this.mapping[role]);
+      return out;
+    }
+    const owned = this.ownedColumns();
+    for (const c of used) if (!owned.has(c)) out.add(c);
+    return out;
+  }
+  static columnsOf(items) {
+    return (items || []).map((x) => x.col).filter(Boolean);
+  }
+  savedOutput(kind) {
+    const m = this.workbookState?.mapping;
+    if (!m) return [];
+    if (m.output?.[kind]) return m.output[kind];
+    if (kind === "proof" && m.proof) return Object.entries(m.proof).map(([role, col]) => ({ role, col }));
+    if (kind === "normal") return ExcelIO.OUTPUT_ROLES.normal.map((role) => ({ role, col: m[role] || 0 }));
+    return [];
+  }
+  layoutFrom(kind, start, blocked) {
+    let c = start;
+    return ExcelIO.OUTPUT_ROLES[kind].map((role) => {
+      while (blocked.has(c)) c++;
+      return { role, col: c++ };
+    });
+  }
+  normalizeLayout(kind, items) {
+    const known = new Map((items || []).filter((x) => ExcelIO.OUTPUT_ROLES[kind].includes(x.role)).map((x) => [x.role, Math.max(0, parseInt(x.col, 10) || 0)]));
+    const blocked = this.customerColumns(kind);
+    let next = Math.max(this.mapping.term || 1, ...known.values(), ...blocked) + 1;
+    return ExcelIO.OUTPUT_ROLES[kind].map((role) => ({ role, col: known.has(role) ? known.get(role) : next++ }));
+  }
+  legacyLayout(kind) {
+    const off = ["yomi", "sortNote"];
+    if (kind === "proof") {
+      let c = Math.max(this.mapping.term || 1, ...this.usedColumns()) + 1;
+      const cols = new Map(ExcelIO.LEGACY_PROOF_ORDER.map((role) => [role, c++]));
+      return ExcelIO.OUTPUT_ROLES.proof.map((role) => ({ role, col: cols.get(role) || 0 }));
+    }
+    const taken = new Set([this.mapping.term]);
+    const items = ExcelIO.OUTPUT_ROLES.normal.map((role) => {
+      if (off.includes(role)) return { role, col: 0 };
+      const col = [this.mapping[role], USER_SETTINGS.defaultColumns[role]].find((c) => c && !taken.has(c)) || 0;
+      if (col) taken.add(col);
+      return { role, col };
+    });
+    let next = Math.max(...taken) + 1;
+    for (const x of items) if (!x.col && !off.includes(x.role)) x.col = next++;
+    return items;
+  }
+  initOutput(withYomi) {
+    const term = this.mapping.term || 1;
+    const fresh = !this.workbookState && !this.dataRoles?.size;
+    this.outputAuto = !this.workbookState;
+    let normal;
+    if (!withYomi) {
+      normal = this.legacyLayout("normal");
+    } else if (fresh) {
+      const owned = this.ownedColumns();
+      const blocked = new Set([...this.usedColumns()].filter((c) => !owned.has(c)));
+      const last = Math.max(term, ...[...blocked].filter((c) => c > term));
+      normal = this.layoutFrom("normal", last + 1, blocked);
+    } else {
+      const owned = this.ownedColumns();
+      normal = this.normalizeLayout("normal", ExcelIO.OUTPUT_ROLES.normal.filter((role) => owned.has(this.mapping[role])).map((role) => ({ role, col: this.mapping[role] })));
+    }
+    const savedProof = this.savedOutput("proof");
+    const proof = savedProof.length ? this.normalizeLayout("proof", savedProof) : withYomi ? this.layoutFrom("proof", Math.max(term, ...this.usedColumns()) + 1, new Set()) : this.legacyLayout("proof");
+    this.mapping.output = { normal: this.workbookState?.mapping?.output?.normal ? this.normalizeLayout("normal", this.workbookState.mapping.output.normal) : normal, proof };
+  }
+  applySavedOutput(m) {
+    this.outputAuto = false;
+    const normal = m.output?.normal || ExcelIO.OUTPUT_ROLES.normal.map((role) => ({ role, col: m[role] || 0 })).filter((x) => x.col);
+    const proof = m.output?.proof || (m.proof ? Object.entries(m.proof).map(([role, col]) => ({ role, col })) : null);
+    this.mapping.output = { normal: this.normalizeLayout("normal", normal), proof: proof ? this.normalizeLayout("proof", proof) : this.mapping.output?.proof || this.normalizeLayout("proof", []) };
+    delete this.mapping.proof;
+  }
+  resetOutput(kind) {
+    const items = this.mapping.output[kind];
+    const enabled = ExcelIO.columnsOf(items);
+    const blocked = this.customerColumns(kind);
+    const start = enabled.length ? Math.min(...enabled) : Math.max(this.mapping.term || 1, ...blocked) + 1;
+    const fresh = this.layoutFrom(kind, start, blocked);
+    const on = new Set(items.filter((x) => x.col).map((x) => x.role));
+    let c = start;
+    this.mapping.output[kind] = fresh.map((x) => {
+      if (!on.has(x.role)) return { role: x.role, col: 0 };
+      while (blocked.has(c)) c++;
+      return { role: x.role, col: c++ };
+    });
+  }
+  compactOutput(kind, start) {
+    const on = this.mapping.output[kind].filter((x) => x.col).sort((a, b) => a.col - b.col);
+    if (!on.length) return;
+    const blocked = this.customerColumns(kind);
+    let c = Number.isFinite(start) ? Math.min(start, on[0].col) : on[0].col;
+    for (const x of on) {
+      while (blocked.has(c)) c++;
+      x.col = c++;
+    }
+  }
+  nextOutputColumn(kind) {
+    const items = this.mapping.output[kind];
+    const blocked = this.customerColumns(kind);
+    let c = Math.max(this.mapping.term || 1, ...ExcelIO.columnsOf(items)) + 1;
+    while (blocked.has(c)) c++;
+    return c;
+  }
+  outputCols(kind) {
+    const out = {};
+    for (const x of this.mapping.output?.[kind] || []) if (x.col) out[x.role] = x.col;
+    if (this.yomiOn && !this.yomiOn()) delete out.yomi;
+    return out;
+  }
+  outputProblem(kind) {
+    const cols = ExcelIO.columnsOf(this.mapping.output?.[kind]);
+    if (new Set(cols).size !== cols.length) return USER_SETTINGS.text.outDuplicate;
+    const customer = kind === "proof" ? this.customerColumns("proof") : new Set([this.mapping.term]);
+    if (cols.some((c) => customer.has(c))) return kind === "proof" ? USER_SETTINGS.text.outOverlapProof : USER_SETTINGS.text.outOverlapTerm;
+    return "";
+  }
+  prepareHeader(wb, sheet, want) {
+    if (this.mapping.start > 1) return { offset: 0, row: want ? sheet.getRow(this.mapping.start - 1) : null };
+    if (!want || !this.insertTopRow(wb, sheet)) return { offset: 0, row: null };
+    return { offset: 1, row: sheet.getRow(1) };
+  }
+  static boldLabel(cell, label) {
+    cell.value = label;
+    cell.font = { ...(cell.font || {}), bold: true };
   }
   outputName() {
     const d = new Date();
@@ -4246,117 +4693,387 @@ class ExcelIO {
     const base = this.name.replace(/\.xlsx$/i, "").replace(USER_SETTINGS.outputSuffixPattern, "");
     return `${base}_${stamp}.xlsx`;
   }
-  proofColumns(sheet) {
-    if (this.mapping.proof) return this.mapping.proof;
-    const used = Math.max(sheet.columnCount, this.mapping.term || 0, this.mapping.pages || 0);
-    const base = used + 1;
-    this.mapping.proof = { after: base, held: base + 1, excluded: base + 2, diff: base + 3, reason: base + 4, note: base + 5 };
-    return this.mapping.proof;
-  }
   exportProof(wb, sheet, rows) {
-    const cols = this.proofColumns(sheet);
-    let offset = 0;
-    if (this.mapping.start <= 1) {
-      sheet.insertRow(1, []);
-      offset = 1;
-    }
-    const headerRow = sheet.getRow(this.mapping.start <= 1 ? 1 : this.mapping.start - 1);
-    for (const [role, label] of Object.entries(USER_SETTINGS.text.proofHeaderLabels)) {
-      const cell = headerRow.getCell(cols[role]);
-      cell.value = label;
-      cell.font = { ...(cell.font || {}), bold: true };
+    const out = this.outputCols("proof");
+    const { offset, row: headRow } = this.prepareHeader(wb, sheet, true);
+    const customer = this.customerColumns("proof");
+    const stale = ExcelIO.columnsOf(this.savedOutput("proof")).filter((c) => !Object.values(out).includes(c) && !customer.has(c));
+    if (headRow) {
+      for (const c of stale) headRow.getCell(c).value = null;
+      for (const [role, col] of Object.entries(out)) ExcelIO.boldLabel(headRow.getCell(col), ExcelIO.outputLabel("proof", role));
     }
     const wrap = (cell) => { cell.alignment = { ...(cell.alignment || {}), wrapText: true, vertical: "top" }; };
     for (const r of rows) {
       const row = sheet.getRow(r.row + offset);
+      for (const c of stale) { const cell = row.getCell(c); cell.value = null; ExcelIO.unpaint(cell, ExcelIO.OWN_FILLS); }
       if (r.termChanged && this.mapping.term && !ExcelIO.cellText(row.getCell(this.mapping.term)).trim()) row.getCell(this.mapping.term).value = r.term;
+      if (this.mapping.term) ExcelIO.unpaint(row.getCell(this.mapping.term), [USER_SETTINGS.sortFill, USER_SETTINGS.orderFill]);
       const put = (role, value) => {
-        const cell = row.getCell(cols[role]);
+        if (!out[role]) return null;
+        const cell = row.getCell(out[role]);
         cell.value = value || null;
         if (value) wrap(cell);
+        return cell;
       };
       put("after", r.pages);
       put("held", r.held);
       put("excluded", r.excluded);
-      put("diff", r.proofDiff);
       put("reason", r.proofReason);
       put("note", r.note);
-      const diffCell = row.getCell(cols.diff);
-      diffCell.fill = r.proofDiff ? { type: "pattern", pattern: "solid", fgColor: { argb: USER_SETTINGS.proofFill } } : { type: "pattern", pattern: "none" };
+      const diff = put("diff", r.proofDiff);
+      if (diff) { if (r.proofDiff) ExcelIO.paint(diff, USER_SETTINGS.proofFill); else ExcelIO.unpaint(diff, ExcelIO.OWN_FILLS); }
+      const yomi = put("yomi", r.yomi);
+      if (yomi) this.paintYomi(yomi, r);
+      const note = put("sortNote", "");
+      if (note) ExcelIO.unpaint(note, ExcelIO.OWN_FILLS);
     }
     return offset;
   }
-  async export(rows, { header, buildState, proof } = {}) {
+  paintYomi(cell, r) {
+    if (!r.yomi) ExcelIO.paint(cell, USER_SETTINGS.yomiUnknownFill);
+    else if ((r.editedCols || []).includes("yomi")) ExcelIO.paint(cell, USER_SETTINGS.editFill);
+    else ExcelIO.unpaint(cell, [USER_SETTINGS.yomiUnknownFill, USER_SETTINGS.editFill]);
+  }
+  static get OWN_FILLS() {
+    return [USER_SETTINGS.sortFill, USER_SETTINGS.orderFill, USER_SETTINGS.yomiUnknownFill, USER_SETTINGS.editFill, USER_SETTINGS.proofFill];
+  }
+  static paint(cell, argb) {
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb } };
+  }
+  static unpaint(cell, owned) {
+    if (owned.includes(cell.fill?.fgColor?.argb)) cell.fill = { type: "pattern", pattern: "none" };
+  }
+  // Excel以外のツールで作られたリスト（テーマや既定の行の高さがない）を読み込むと、
+  // ExcelJSがテーマのない参照や defaultRowHeight のない sheetFormatPr を書き出し、
+  // Excelで開くと「修復」のエラーになる。書き出す前に補う。
+  // ExcelJSは、読み込んだファイルで同じ書式のセルどうしが書式のオブジェクトを共有している。
+  // そのまま1つのセルを塗ると、同じ書式の別のセル（No.やページの列など）まで塗られてしまう。
+  // 書き込む前に、シートのセルごとに書式を複製して切り離す。
+  static unshareStyles(sheet) {
+    sheet.eachRow({ includeEmpty: true }, (row) => {
+      row.eachCell({ includeEmpty: true }, (cell) => { cell.style = structuredClone(cell.style || {}); });
+    });
+  }
+  static repairForWrite(wb) {
+    if (wb._themes && !Object.keys(wb._themes).length) wb.clearThemes();
+    for (const ws of wb.worksheets) if (!ws.properties.defaultRowHeight) ws.properties.defaultRowHeight = 15;
+  }
+  static mergeRows(sheet) {
+    return [...(sheet.model.merges || [])].map((m) => {
+      const rows = [...m.matchAll(/\d+/g)].map((x) => parseInt(x[0], 10));
+      return [Math.min(...rows), Math.max(...rows)];
+    });
+  }
+  canSortRows(rows) {
+    if (!this.workbook) return false;
+    const sheet = this.sheet();
+    if (!ExcelIO.rowInsertSafe(this.workbook, sheet)) return false;
+    const merges = ExcelIO.mergeRows(sheet);
+    return !rows.some((r) => merges.some(([a, b]) => r.row >= a && r.row <= b));
+  }
+  static sortedItems(items) {
+    const known = items.filter((x) => x.r.yomi).sort((a, b) => Gojuon.compare(a.r.yomi, b.r.yomi) || String(a.r.term).localeCompare(String(b.r.term), "ja") || a.src - b.src);
+    const unknown = items.filter((x) => !x.r.yomi).sort((a, b) => a.src - b.src);
+    return { known, unknown };
+  }
+  static appendDiff(row, cols, text) {
+    if (!cols.diff || !text) return;
+    const cell = row.getCell(cols.diff);
+    const prev = ExcelIO.cellText(cell).trim();
+    cell.value = prev ? `${prev}\n${text}` : text;
+    cell.alignment = { ...(cell.alignment || {}), wrapText: true, vertical: "top" };
+    ExcelIO.paint(cell, USER_SETTINGS.proofFill);
+  }
+  markOrder(row, cols, text, fill, markTerm) {
+    if (cols.note) {
+      const cell = row.getCell(cols.note);
+      cell.value = text || null;
+      if (text) ExcelIO.paint(cell, fill);
+    }
+    if (markTerm && cols.term) {
+      const cell = row.getCell(cols.term);
+      if (cell.fill?.fgColor?.argb !== USER_SETTINGS.editFill) ExcelIO.paint(cell, fill);
+    }
+  }
+  sortRows(sheet, rows, offset, cols) {
+    const t = USER_SETTINGS.text;
+    const items = rows.map((r) => ({ r, src: r.row + offset }));
+    const slots = items.map((x) => x.src).sort((a, b) => a - b);
+    const { known, unknown } = ExcelIO.sortedItems(items);
+    const order = known.concat(unknown);
+    const maxCol = Math.max(sheet.columnCount, ...Object.values(cols).filter(Boolean));
+    const snap = new Map(items.map(({ src }) => {
+      const row = sheet.getRow(src);
+      const cells = [];
+      for (let c = 1; c <= maxCol; c++) {
+        const cell = row.getCell(c);
+        cells.push({ value: cell.value, style: JSON.parse(JSON.stringify(cell.style || {})), comment: cell._comment });
+      }
+      return [src, { cells, height: row.height, hidden: row.hidden }];
+    }));
+    const abs = new Map();
+    let moved = 0;
+    order.forEach((x, k) => {
+      const dst = slots[k];
+      abs.set(x.src, dst);
+      const s = snap.get(x.src);
+      const row = sheet.getRow(dst);
+      s.cells.forEach((v, i) => {
+        const cell = row.getCell(i + 1);
+        cell.value = v.value ?? null;
+        cell.style = v.style;
+        cell._comment = v.comment;
+      });
+      row.height = s.height;
+      row.hidden = s.hidden;
+      const isMoved = dst !== x.src;
+      if (isMoved) moved++;
+      const text = [isMoved ? t.sortMoved(x.r.row) : "", x.r.yomi ? "" : t.sortUnknownTail].filter(Boolean).join("／");
+      this.markOrder(row, cols, text, USER_SETTINGS.sortFill, isMoved);
+      if (text) ExcelIO.appendDiff(row, cols, t.sortDiff(text));
+    });
+    return { mode: "sort", abs, moved, tail: unknown.length };
+  }
+  checkOrder(sheet, rows, offset, cols) {
+    const t = USER_SETTINGS.text;
+    const items = rows.map((r) => ({ r, src: r.row + offset })).sort((a, b) => a.src - b.src);
+    const { known, unknown } = ExcelIO.sortedItems(items);
+    const rank = new Map(known.map((x, i) => [x, i]));
+    const current = items.filter((x) => x.r.yomi);
+    const seq = current.map((x) => rank.get(x));
+    const tails = [];
+    const tailIdx = [];
+    const prev = new Array(seq.length).fill(-1);
+    seq.forEach((v, i) => {
+      let lo = 0;
+      let hi = tails.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (tails[mid] < v) lo = mid + 1; else hi = mid; }
+      tails[lo] = v;
+      tailIdx[lo] = i;
+      prev[i] = lo > 0 ? tailIdx[lo - 1] : -1;
+    });
+    const keep = new Set();
+    for (let i = tailIdx[tails.length - 1] ?? -1; i >= 0; i = prev[i]) keep.add(i);
+    let misplaced = 0;
+    current.forEach((x, i) => {
+      const row = sheet.getRow(x.src);
+      if (keep.has(i)) { this.markOrder(row, cols, "", USER_SETTINGS.orderFill, false); return; }
+      misplaced++;
+      const r = rank.get(x);
+      const before = known[r - 1];
+      const text = r === 0 ? t.orderFirst(known[1]?.r.term || "", known[1]?.src || 0) : t.orderAfter(before.r.term, before.src);
+      this.markOrder(row, cols, text, USER_SETTINGS.orderFill, true);
+      ExcelIO.appendDiff(row, cols, t.orderDiff(text));
+    });
+    for (const x of unknown) {
+      const row = sheet.getRow(x.src);
+      this.markOrder(row, cols, t.orderUnknown, USER_SETTINGS.orderFill, false);
+      ExcelIO.appendDiff(row, cols, t.orderDiff(t.orderUnknown));
+    }
+    return { mode: "check", abs: new Map(), misplaced, unknown: unknown.length };
+  }
+  async export(rows, { header, buildState, proof, order } = {}) {
     const wb = await this.openWorkbook();
     const sheet = wb.worksheets[this.mapping.sheet];
-    if (proof) {
-      const offset = this.exportProof(wb, sheet, rows);
-      if (buildState) {
-        const { state, summary } = buildState(offset, new Map());
-        this.writeState(wb, state, summary);
-      }
-      const out = await wb.xlsx.writeBuffer();
-      return { blob: new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), name: this.outputName() };
-    }
-    const { term, pages, held, note, excluded, pending, fixes, exclNote } = this.mapping;
-    const offset = header ? this.writeHeader(sheet) : 0;
+    ExcelIO.unshareStyles(sheet);
+    this.headerSkipped = false;
+    this.sortInfo = null;
+    let offset = 0;
+    let cols;
+    let patch = {};
     const notesOut = new Map();
-    const wrap = (cell) => { cell.alignment = { ...(cell.alignment || {}), wrapText: true, vertical: cell.alignment?.vertical || "top" }; };
-    for (const r of rows) {
-      const row = sheet.getRow(r.row + offset);
-      if (pages) row.getCell(pages).value = r.pages;
-      if (held) row.getCell(held).value = r.held;
-      if (excluded) row.getCell(excluded).value = r.excluded;
-      if (r.termChanged && term) row.getCell(term).value = r.term;
-      for (const role of ["term", "pages", "held", "excluded", "note", "exclNote", "fixes"]) {
-        const col = this.mapping[role];
-        if (!col) continue;
-        const cell = row.getCell(col);
-        const mine = cell.fill?.fgColor?.argb === USER_SETTINGS.editFill;
-        if ((r.editedCols || []).includes(role)) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: USER_SETTINGS.editFill } };
-        else if (mine) cell.fill = { type: "pattern", pattern: "none" };
+    if (proof) {
+      offset = this.exportProof(wb, sheet, rows);
+      const out = this.outputCols("proof");
+      cols = { term: this.mapping.term, note: out.sortNote, diff: out.diff };
+    } else {
+      const out = this.outputCols("normal");
+      const owned = this.ownedColumns();
+      const outSet = new Set(Object.values(out));
+      const stale = [...owned].filter((c) => !outSet.has(c));
+      const head = this.prepareHeader(wb, sheet, header);
+      offset = head.offset;
+      if (head.row) {
+        for (const c of stale) head.row.getCell(c).value = null;
+        if (this.mapping.term && !ExcelIO.cellText(head.row.getCell(this.mapping.term)).trim()) ExcelIO.boldLabel(head.row.getCell(this.mapping.term), USER_SETTINGS.text.headerLabels.term);
+        else if (this.mapping.term) head.row.getCell(this.mapping.term).font = { ...(head.row.getCell(this.mapping.term).font || {}), bold: true };
+        for (const [role, col] of Object.entries(out)) ExcelIO.boldLabel(head.row.getCell(col), ExcelIO.outputLabel("normal", role));
       }
-      if (pending) row.getCell(pending).value = r.pending || null;
-      if (exclNote) {
-        const cell = row.getCell(exclNote);
-        cell.value = r.exclNote || null;
-        if (r.exclNote) wrap(cell);
+      const noteOwned = this.mapping.note && owned.has(this.mapping.note);
+      const wrap = (cell) => { cell.alignment = { ...(cell.alignment || {}), wrapText: true, vertical: cell.alignment?.vertical || "top" }; };
+      for (const r of rows) {
+        const row = sheet.getRow(r.row + offset);
+        const existing = this.originalNotes.has(r.row) ? this.originalNotes.get(r.row) : noteOwned ? ExcelIO.cellText(row.getCell(this.mapping.note)).trim() : "";
+        for (const c of stale) { const cell = row.getCell(c); cell.value = null; ExcelIO.unpaint(cell, ExcelIO.OWN_FILLS); }
+        if (r.termChanged && this.mapping.term) row.getCell(this.mapping.term).value = r.term;
+        const put = (role, value, wrapIt) => {
+          if (!out[role]) return null;
+          const cell = row.getCell(out[role]);
+          cell.value = value || null;
+          if (value && wrapIt) wrap(cell);
+          return cell;
+        };
+        put("pages", r.pages);
+        put("held", r.held);
+        put("excluded", r.excluded);
+        put("pending", r.pending);
+        put("exclNote", r.exclNote, true);
+        put("fixes", r.fixes, true);
+        if (out.note) {
+          notesOut.set(r.row + offset, existing);
+          put("note", [existing, r.note].filter(Boolean).join("\n"), !!r.note);
+        }
+        const yomi = put("yomi", r.yomi);
+        if (yomi) this.paintYomi(yomi, r);
+        const note = put("sortNote", "");
+        if (note) ExcelIO.unpaint(note, ExcelIO.OWN_FILLS);
+        const termCol = this.mapping.term;
+        for (const [role, col] of [["term", termCol], ...["pages", "held", "excluded", "note", "exclNote", "fixes"].map((k) => [k, out[k]])]) {
+          if (!col) continue;
+          const cell = row.getCell(col);
+          ExcelIO.unpaint(cell, [USER_SETTINGS.sortFill, USER_SETTINGS.orderFill]);
+          if ((r.editedCols || []).includes(role)) ExcelIO.paint(cell, USER_SETTINGS.editFill);
+          else ExcelIO.unpaint(cell, [USER_SETTINGS.editFill]);
+        }
       }
-      if (fixes) {
-        const cell = row.getCell(fixes);
-        cell.value = r.fixes || null;
-        if (r.fixes) wrap(cell);
-      }
-      if (note) {
-        const cell = row.getCell(note);
-        const existing = this.originalNotes.has(r.row) ? this.originalNotes.get(r.row) : ExcelIO.cellText(cell).trim();
-        notesOut.set(r.row + offset, existing);
-        const value = [existing, r.note].filter(Boolean).join("\n");
-        cell.value = value || null;
-        if (r.note) wrap(cell);
-      }
+      cols = { term: this.mapping.term, note: out.sortNote, diff: 0 };
+      for (const role of ExcelIO.OUTPUT_ROLES.normal) patch[role] = out[role] || (owned.has(this.mapping[role]) ? 0 : this.mapping[role] || 0);
     }
+    if (order === "sort") this.sortInfo = this.sortRows(sheet, rows, offset, cols);
+    else if (order === "check") this.sortInfo = this.checkOrder(sheet, rows, offset, cols);
+    const abs = this.sortInfo?.abs || new Map();
+    const rowMap = (row) => abs.get(row + offset) ?? row + offset;
+    const notesFinal = new Map([...notesOut].map(([row, text]) => [abs.get(row) ?? row, text]));
     if (buildState) {
-      const { state, summary } = buildState(offset, notesOut);
+      const { state, summary } = buildState(offset, notesFinal, rowMap, patch);
       this.writeState(wb, state, summary);
     }
-    const out = await wb.xlsx.writeBuffer();
-    return { blob: new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), name: this.outputName() };
+    const headerRow = this.mapping.start - 1 + offset;
+    if (headerRow >= 1 && sheet.getRow(headerRow).hasValues) DeliverableStyle(sheet, { headerRow });
+    ExcelIO.repairForWrite(wb);
+    const buf = await wb.xlsx.writeBuffer();
+    return { blob: new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), name: this.outputName() };
   }
 }
+
+// 納品用リストの見た目（samples/_source/style_output.js と同じ内容）
+const DeliverableStyle = (() => {
+  const C = {
+    font: "游ゴシック",
+    text: "FF333333",
+    headClient: "FF5B6770",   // お客さんの列の見出し（灰）
+    headApp: "FF1F6F78",      // アプリが書き込む列の見出し（青緑）
+    headText: "FFFFFFFF",
+    grid: "FFD0D7DE",         // 本文の罫線
+    headLine: "FF1F6F78",     // 見出しの下線
+  };
+  // アプリが書き込む列の見出し（ExcelIO の出力ラベル）
+  const APP_LABELS = [
+    "読み仮名", "確定ページ", "申し送りページ", "対象外ページ", "保留", "備考", "対象外の理由", "訂正箇所", "並び替え",
+    "【変更後】確定ページ", "【変更後】申し送り", "【変更後】対象外", "変更点", "【変更後】備考", "変更点の理由",
+  ];
+  // 列幅（文字数の目安）と、折り返す列
+  const WIDTHS = [
+    [/^(No\.?|番号|№)$/i, 6, "center"],
+    [/索引用語|^用語$/, 26, "left"],
+    [/読み/, 30, "left", true],
+    [/^(ページ|頁|掲載ページ)$/, 14, "center"],
+    [/確定ページ/, 18, "center"],
+    [/申し送り/, 18, "center"],
+    [/対象外ページ|【変更後】対象外/, 18, "center"],
+    [/^保留$/, 10, "center"],
+    [/^変更点$/, 28, "left", true],
+    [/備考/, 50, "left", true],
+    [/理由/, 46, "left", true],
+    [/訂正箇所/, 24, "left", true],
+    [/並び替え/, 30, "left", true],
+  ];
+  // アプリが意味を持たせて塗る色（USER_SETTINGS と同じ値）。これ以外の塗りは消す
+  const KEEP_FILLS = ["FFDDEBF7", "FFFFE699", "FFFCE4D6", "FFFFF2CC", "FFFDE3C8"];
+
+  function styleIndexSheet(ws, { headerRow = 1 } = {}) {
+    // 読み込んだファイルでは同じ書式のセルが書式オブジェクトを共有しているので、先に切り離す
+    ws.eachRow({ includeEmpty: true }, (row) => {
+      row.eachCell({ includeEmpty: true }, (cell) => { cell.style = structuredClone(cell.style || {}); });
+    });
+    const head = ws.getRow(headerRow);
+    const lastCol = Math.max(head.cellCount, ws.actualColumnCount);
+    let lastRow = headerRow;
+    ws.eachRow((row, n) => { if (n > lastRow && row.hasValues) lastRow = n; });
+    const thin = { style: "thin", color: { argb: C.grid } };
+    const grid = { top: thin, left: thin, bottom: thin, right: thin };
+
+    for (let c = 1; c <= lastCol; c++) {
+      const label = String(head.getCell(c).value ?? "").trim();
+      const spec = WIDTHS.find(([re]) => re.test(label)) || [null, 16, "left"];
+      const [, width, align, wrap] = spec;
+      ws.getColumn(c).width = width;
+
+      // 見出し
+      const h = head.getCell(c);
+      const isApp = APP_LABELS.includes(label);
+      h.font = { name: C.font, size: 10, bold: true, color: { argb: C.headText } };
+      h.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isApp ? C.headApp : C.headClient } };
+      h.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      h.border = { top: thin, left: { style: "thin", color: { argb: C.headText } }, right: { style: "thin", color: { argb: C.headText } }, bottom: { style: "medium", color: { argb: C.headLine } } };
+
+      // 本文
+      for (let r = headerRow + 1; r <= lastRow; r++) {
+        const cell = ws.getRow(r).getCell(c);
+        cell.font = { name: C.font, size: 10, color: { argb: C.text } };
+        cell.alignment = { horizontal: align, vertical: "middle", wrapText: !!wrap };
+        cell.border = grid;
+        if (cell.fill?.type === "pattern" && !KEEP_FILLS.includes(cell.fill.fgColor?.argb)) cell.fill = { type: "pattern", pattern: "none" };
+      }
+    }
+    head.height = 30;
+
+    // 行の高さ：折り返す列の文字数から行数を見積もる（Excelは開いたときに自動で高さを直さないため）
+    // 全角＝2、半角＝1 として、列幅（半角の文字数）で割る
+    const units = (s) => [...s].reduce((n, ch) => n + (/[\u0000-ÿ｡-ﾟ]/.test(ch) ? 1 : 2), 0);
+    for (let r = headerRow + 1; r <= lastRow; r++) {
+      const row = ws.getRow(r);
+      let lines = 1;
+      row.eachCell((cell, c) => {
+        if (!cell.alignment?.wrapText) return;
+        const width = ws.getColumn(c).width || 10;
+        const text = String(cell.text ?? "");
+        const n = text.split("\n").reduce((sum, seg) => sum + Math.max(1, Math.ceil(units(seg) / (width * 1.05))), 0);
+        lines = Math.max(lines, n);
+      });
+      row.height = lines * 17 + 4;
+    }
+
+    ws.views = [{ state: "frozen", xSplit: 0, ySplit: headerRow, topLeftCell: `A${headerRow + 1}`, activeCell: `A${headerRow + 1}` }];
+    ws.autoFilter = { from: { row: headerRow, column: 1 }, to: { row: lastRow, column: lastCol } };
+    ws.pageSetup = {
+      paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+      printTitlesRow: `${headerRow}:${headerRow}`, horizontalCentered: true,
+      margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.3, footer: 0.3 },
+    };
+    ws.headerFooter = { oddFooter: "&P / &N" };
+    ws.properties.tabColor = { argb: C.headApp };
+    if (!ws.properties.defaultRowHeight) ws.properties.defaultRowHeight = 15;
+  }
+
+  return styleIndexSheet;
+})();
 
 class ColumnMapper {
   constructor(app) {
     this.app = app;
     this.$ = (id) => UI.byId(id);
-    this.selects = ["term", "pages", "held", "excluded", "note", "pending", "fixes", "exclNote"].map((role) => this.$(`map-${role}`));
+    this.selects = ["term", "pages", "held", "excluded", "note", "pending", "fixes", "exclNote", "yomi", "sortNote"].map((role) => this.$(`map-${role}`));
     this.handlers = {
       sheet: () => {
         const io = this.app.excel;
         io.mapping.sheet = parseInt(this.$("map-sheet").value, 10) || 0;
         io.mapping.start = io.detectStart(io.mapping.sheet);
+        io.autoColumns(io.mapping.sheet);
         this.render();
         this.app.onMappingChanged();
+        io.initOutput(this.app.yomiDict.has());
+        this.app.refreshButtons();
       },
       column: (e) => {
         const role = e.target.dataset.role;
@@ -4402,8 +5119,9 @@ class ColumnMapper {
 
 // ===== RESULT VIEW =====
 class ResultView {
-  static PROOF_ORDER = [0, 1, 8, 3, 4, 5, 11, 6, 2, 7, 9, 10];
-  static EDIT_ROLES = { "c-term": "term", "c-pages": "pages", "c-held": "held", "c-excluded": "excluded", "c-note": "note", "c-exnote": "exclNote", "c-fixes": "fixes" };
+  static NORMAL_ORDER = [0, 1, 12, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  static PROOF_ORDER = [0, 1, 12, 8, 3, 4, 5, 11, 6, 2, 7, 9, 10];
+  static EDIT_ROLES = { "c-term": "term", "c-pages": "pages", "c-held": "held", "c-excluded": "excluded", "c-note": "note", "c-exnote": "exclNote", "c-fixes": "fixes", "c-yomi": "yomi" };
   constructor(app) {
     this.app = app;
     this.filter = "all";
@@ -4419,6 +5137,8 @@ class ResultView {
       },
       row: (e) => {
         if (e.target.closest("select")) return;
+        const accept = e.target.closest("button[data-yomi-accept]");
+        if (accept) { this.app.acceptYomiCandidate(parseInt(accept.dataset.yomiAccept, 10)); return; }
         const tr = e.target.closest("tr[data-index]");
         if (!tr || this.isSample) return;
         this.app.selectTerm(parseInt(tr.dataset.index, 10));
@@ -4443,7 +5163,7 @@ class ResultView {
     this.handlers.head = (e) => {
       const th = e.target.closest("th");
       if (!th || e.target.closest(".col-grip")) return;
-      const n = [...th.parentElement.children].indexOf(th) + 1;
+      const n = this.colId(th);
       if (this.collapsed.has(n)) this.collapsed.delete(n); else this.collapsed.add(n);
       Prefs.set("collapsedCols", [...this.collapsed]);
       this.applyCollapse();
@@ -4472,6 +5192,7 @@ class ResultView {
     this.summary = UI.byId("summary");
     this.table = UI.byId("result-table");
     this.head = UI.byId("result-head");
+    this.baseThs = [...this.head.querySelectorAll("th")];
     this.searchInput = UI.byId("term-search");
     this.head.addEventListener("click", this.handlers.head);
     this.body.addEventListener("dblclick", this.handlers.dbl);
@@ -4494,7 +5215,9 @@ class ResultView {
     this.filterCol.addEventListener("change", this.handlers.wordCol);
     this.filterClear.addEventListener("click", this.handlers.clear);
     this.widths = Prefs.get("colWidths", null);
-    if (!Array.isArray(this.widths) || this.widths.length !== this.head.querySelectorAll("th").length) this.widths = null;
+    const thCount = this.head.querySelectorAll("th").length;
+    if (Array.isArray(this.widths) && this.widths.length < thCount) this.widths = this.widths.concat(new Array(thCount - this.widths.length).fill(USER_SETTINGS.colDefaultWidth));
+    if (!Array.isArray(this.widths) || this.widths.length !== thCount) this.widths = null;
     this.grips = [...this.head.querySelectorAll("th")].map((th, i) => {
       const g = document.createElement("span");
       g.className = "col-grip";
@@ -4508,9 +5231,8 @@ class ResultView {
       if (!g || e.button !== 0) return;
       e.preventDefault();
       e.stopPropagation();
-      const ths = [...this.head.querySelectorAll("th")];
-      if (!this.widths) this.widths = ths.map((th) => Math.round(th.getBoundingClientRect().width));
-      const i = ths.indexOf(g.closest("th"));
+      if (!this.widths) this.widths = this.baseThs.map((th) => Math.round(th.getBoundingClientRect().width));
+      const i = this.colId(g.closest("th")) - 1;
       this.drag = { i, x: e.clientX, w: this.widths[i], g };
       g.setPointerCapture(e.pointerId);
       g.classList.add("dragging");
@@ -4646,8 +5368,12 @@ class ResultView {
     if (this.rows[ed.index]) this.updateRow(ed.index, this.rows[ed.index]);
     this.select(this.selected);
   }
+  colId(th) {
+    return this.baseThs.indexOf(th) + 1;
+  }
   applyCollapse() {
-    for (let n = 1; n <= USER_SETTINGS.maxTableColumns; n++) this.table.classList.toggle(`cc-${n}`, this.collapsed.has(n));
+    const ths = [...this.head.querySelectorAll("th")];
+    for (let n = 1; n <= USER_SETTINGS.maxTableColumns; n++) this.table.classList.toggle(`cc-${n}`, !!ths[n - 1] && this.collapsed.has(this.colId(ths[n - 1])));
     this.applyWidths();
   }
   applyWidths() {
@@ -4663,8 +5389,9 @@ class ResultView {
     }
     const folded = USER_SETTINGS.colFoldedWidth;
     let total = 0;
-    ths.forEach((th, i) => {
-      const w = this.collapsed.has(i + 1) ? folded : this.widths[i];
+    ths.forEach((th) => {
+      const id = this.colId(th);
+      const w = this.collapsed.has(id) ? folded : this.widths[id - 1];
       th.style.width = `${w}px`;
       total += w;
     });
@@ -4761,6 +5488,8 @@ class ResultView {
       badge.style.marginLeft = "8px";
       title.append(badge);
     }
+    this.yomiShown = this.isSample || this.app.yomiOn();
+    this.head.closest("table")?.classList.toggle("no-yomi", !this.yomiShown);
     this.renderSummary();
     this.renderHeads();
     const anchor = this.captureAnchor();
@@ -4791,10 +5520,11 @@ class ResultView {
     const proof = !this.isSample && this.rows.some((r) => r.proof);
     this.baseThs = this.baseThs || [...this.head.querySelectorAll("th")];
     const ths = this.baseThs;
-    if (proof !== !!this.proofMode) {
+    const order = proof ? ResultView.PROOF_ORDER : ResultView.NORMAL_ORDER;
+    if (this.appliedOrder !== order) {
       this.proofMode = proof;
-      const tr = this.head.querySelector("tr");
-      tr.replaceChildren(...(proof ? ResultView.PROOF_ORDER.map((i) => ths[i]) : ths));
+      this.appliedOrder = order;
+      this.head.querySelector("tr").replaceChildren(...order.map((i) => ths[i]));
       this.applyCollapse();
     }
     this.headTexts = this.headTexts || ths.map((th) => th.firstChild?.nodeValue || "");
@@ -4833,7 +5563,7 @@ class ResultView {
   }
   passes(r) {
     if (this.isSample) return true;
-    const st = this.filter === "all" || (this.filter === "ai" ? r.aiCls === "warn" || r.aiCls === "err" : this.filter === "changed" ? !!r.changed : r.status === this.filter);
+    const st = this.filter === "all" || (this.filter === "ai" ? r.aiCls === "warn" || r.aiCls === "err" : this.filter === "changed" ? !!r.changed : this.filter === "yomi" ? !r.yomi : r.status === this.filter);
     return st && this.matchesWord(r);
   }
   renderFilterCount(shown) {
@@ -4843,16 +5573,16 @@ class ResultView {
   }
   renderSummary() {
     const t = USER_SETTINGS.text;
-    const counts = { all: this.rows.length, pending: 0, ok: 0, review: 0, excluded: 0, none: 0, ai: 0, changed: 0 };
-    this.rows.forEach((r) => { counts[r.status]++; if (r.aiCls === "warn" || r.aiCls === "err") counts.ai++; if (r.changed) counts.changed++; });
+    const counts = { all: this.rows.length, pending: 0, ok: 0, review: 0, excluded: 0, none: 0, ai: 0, changed: 0, yomi: 0 };
+    this.rows.forEach((r) => { counts[r.status]++; if (r.aiCls === "warn" || r.aiCls === "err") counts.ai++; if (r.changed) counts.changed++; if (!this.isSample && this.yomiShown && !r.yomi) counts.yomi++; });
     const proof = this.rows.some((r) => r.proof);
-    const keys = ["all"].concat(proof ? ["changed"] : [], ["pending", "ok", "review", "excluded", "none"].filter((k) => (k !== "excluded" && k !== "pending") || counts[k])).concat(counts.ai ? ["ai"] : []);
+    const keys = ["all"].concat(proof ? ["changed"] : [], ["pending", "ok", "review", "excluded", "none"].filter((k) => (k !== "excluded" && k !== "pending") || counts[k])).concat(counts.ai ? ["ai"] : [], counts.yomi || this.filter === "yomi" ? ["yomi"] : []);
     this.summary.replaceChildren(...keys.map((key) => {
       const b = document.createElement("button");
       b.className = "chip";
       b.dataset.filter = key;
       b.setAttribute("aria-pressed", String(this.filter === key));
-      const label = key === "all" ? t.filterAll : key === "ai" ? t.filterAi : key === "changed" ? t.filterChanged : this.statusLabel(key);
+      const label = key === "all" ? t.filterAll : key === "ai" ? t.filterAi : key === "changed" ? t.filterChanged : key === "yomi" ? t.filterYomi : this.statusLabel(key);
       b.textContent = `${label} ${counts[key]}`;
       return b;
     }));
@@ -4862,9 +5592,9 @@ class ResultView {
     tr.dataset.index = index;
     if (this.isSample) tr.className = "sample"; else tr.tabIndex = 0;
     tr.setAttribute("aria-selected", String(index === this.selected));
-    const cells = [["c-row", r.row], ["c-term", r.term], ["c-font", null], ["c-pages", r.pages || "—"], ["c-held", r.held || ""], ["c-excluded", r.excluded || ""], ["c-state", null], ["c-ai", null], ["c-pending", null], ["c-note", r.note], ["c-exnote", r.exclNote || ""], ["c-fixes", r.fixes || ""]];
+    const cells = [["c-row", r.row], ["c-term", r.term], ["c-font", null], ["c-pages", r.pages || "—"], ["c-held", r.held || ""], ["c-excluded", r.excluded || ""], ["c-state", null], ["c-ai", null], ["c-pending", null], ["c-note", r.note], ["c-exnote", r.exclNote || ""], ["c-fixes", r.fixes || ""], ["c-yomi", null]];
     const edited = new Set(r.editedCols || []);
-    const ordered = this.proofMode ? ResultView.PROOF_ORDER.map((i) => cells[i]) : cells;
+    const ordered = (this.proofMode ? ResultView.PROOF_ORDER : ResultView.NORMAL_ORDER).map((i) => cells[i]);
     for (const [cls, val] of ordered) {
       const td = document.createElement("td");
       td.className = cls;
@@ -4903,6 +5633,8 @@ class ResultView {
           s.title = r.pending;
           td.append(s);
         }
+      } else if (cls === "c-yomi") {
+        this.fillYomiCell(td, r, index);
       } else if (cls === "c-ai") {
         if (r.aiLabel) {
           const s = document.createElement("span");
@@ -4916,6 +5648,37 @@ class ResultView {
       tr.append(td);
     }
     return tr;
+  }
+  fillYomiCell(td, r, index) {
+    const t = USER_SETTINGS.text;
+    const doc = td.ownerDocument;
+    const tag = (text, cls, title) => {
+      const s = doc.createElement("span");
+      s.className = `ai-tag ${cls}`;
+      s.textContent = text;
+      if (title) s.title = title;
+      return s;
+    };
+    if (r.yomi) {
+      td.append(r.yomi);
+      if (this.isSample) return;
+      const alts = r.yomiAlts || [];
+      const source = r.yomiSource === "dict" && alts.length ? "alt" : r.yomiSource;
+      td.append(" ", tag(t.yomiSource[source] || "", source === "alt" ? "warn" : "ok", alts.length ? t.yomiAltsTitle(alts.join("、")) : ""));
+      return;
+    }
+    if (this.isSample) return;
+    td.append(tag(t.yomiUnknown, "err"));
+    if (r.yomiCandidate) {
+      const cand = doc.createElement("span");
+      cand.className = "yomi-cand";
+      cand.textContent = t.yomiCandidate(r.yomiCandidate);
+      const use = doc.createElement("button");
+      use.dataset.yomiAccept = index;
+      use.textContent = t.yomiUse;
+      use.title = t.yomiUseTitle;
+      td.append(cand, use);
+    }
   }
   destroy() {
     clearTimeout(this.searchTimer);
@@ -6934,6 +7697,476 @@ class PanelFolder {
   }
 }
 
+// ===== READINGS =====
+class YomiStore {
+  static open() {
+    const cfg = USER_SETTINGS.yomi;
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(cfg.dbName, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(cfg.dbStore);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  static async run(mode, fn) {
+    const db = await YomiStore.open();
+    try {
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(USER_SETTINGS.yomi.dbStore, mode);
+        const req = fn(tx.objectStore(USER_SETTINGS.yomi.dbStore));
+        tx.oncomplete = () => resolve(req?.result);
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    } finally {
+      db.close();
+    }
+  }
+  static get(key) {
+    return YomiStore.run("readonly", (st) => st.get(key));
+  }
+  static put(key, value) {
+    return YomiStore.run("readwrite", (st) => st.put(value, key));
+  }
+  static remove(key) {
+    return YomiStore.run("readwrite", (st) => st.delete(key));
+  }
+}
+
+class YomiDict {
+  constructor() {
+    this.slots = {};
+    this.version = 0;
+  }
+  static toHiragana(s) {
+    return String(s || "").normalize("NFKC").replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/ヽ/g, "ゝ").replace(/ヾ/g, "ゞ");
+  }
+  static cleanReading(s) {
+    return YomiDict.toHiragana(s).replace(USER_SETTINGS.yomi.dropChars, "");
+  }
+  static isReading(s) {
+    const v = YomiDict.cleanReading(s);
+    return !!v && /^[ぁ-ゖーゝゞ]+$/.test(v);
+  }
+  static wordKey(s) {
+    return TextNormalizer.normalize(s);
+  }
+  static parse(text) {
+    const map = new Map();
+    for (const line of String(text || "").split(/\r?\n/)) {
+      if (!line.trim() || line.startsWith("#")) continue;
+      const cols = (line.includes("\t") ? line.split("\t") : line.split(",")).map((c) => c.trim().replace(/^"(.*)"$/, "$1"));
+      if (cols.length < 2) continue;
+      let [word, reading] = cols;
+      if (YomiDict.isReading(word) && !YomiDict.isReading(reading)) [word, reading] = [reading, word];
+      if (!word || !YomiDict.isReading(reading)) continue;
+      const alts = (cols[2] || "").split(/[、,]/).map((x) => YomiDict.cleanReading(x)).filter((x) => x && YomiDict.isReading(x));
+      map.set(YomiDict.wordKey(word), { reading: YomiDict.cleanReading(reading), alts });
+    }
+    return map;
+  }
+  static rawUrl(url) {
+    const u = String(url || "").trim();
+    const m = u.match(USER_SETTINGS.yomi.githubBlob);
+    return m ? `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}` : u;
+  }
+  set(slot, record) {
+    const map = YomiDict.parse(record.text);
+    if (!map.size) throw new Error(USER_SETTINGS.text.yomiEmpty);
+    this.slots[slot] = { name: record.name, origin: record.origin, loadedAt: record.loadedAt, text: record.text, map };
+    this.version++;
+    return map.size;
+  }
+  clear(slot) {
+    delete this.slots[slot];
+    this.version++;
+  }
+  info(slot) {
+    return this.slots[slot] || null;
+  }
+  has() {
+    return Object.keys(this.slots).length > 0;
+  }
+  lookup(word) {
+    const key = YomiDict.wordKey(word);
+    for (const slot of USER_SETTINGS.yomi.slots) {
+      const hit = this.slots[slot]?.map.get(key);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  suggest(word) {
+    const s = YomiDict.wordKey(word);
+    const n = s.length;
+    const max = USER_SETTINGS.yomi.maxSegment;
+    const best = new Array(n + 1).fill(null);
+    best[0] = { cost: 0, out: "" };
+    for (let i = 0; i < n; i++) {
+      if (!best[i]) continue;
+      const push = (j, cost, out) => {
+        const cand = { cost: best[i].cost + cost, out: best[i].out + out };
+        if (!best[j] || cand.cost < best[j].cost) best[j] = cand;
+      };
+      const ch = s[i];
+      if (USER_SETTINGS.yomi.dropChar.test(ch)) { push(i + 1, 0, ""); continue; }
+      if (/[ぁ-ゖァ-ヺーゝゞヽヾ]/.test(ch)) {
+        let j = i;
+        while (j < n && /[ぁ-ゖァ-ヺーゝゞヽヾ]/.test(s[j])) j++;
+        push(j, 1, YomiDict.toHiragana(s.slice(i, j)));
+      }
+      for (let j = Math.min(n, i + max); j > i + 1 || (j > i && !/[一-鿿㐀-䶿々]/.test(ch)); j--) {
+        const hit = this.lookup(s.slice(i, j));
+        if (hit) push(j, 1, hit.reading);
+      }
+    }
+    return best[n] && best[n].cost > 1 ? best[n].out : "";
+  }
+}
+
+class Gojuon {
+  static SEION = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをん";
+  static VOICED = { "が": "か", "ぎ": "き", "ぐ": "く", "げ": "け", "ご": "こ", "ざ": "さ", "じ": "し", "ず": "す", "ぜ": "せ", "ぞ": "そ", "だ": "た", "ぢ": "ち", "づ": "つ", "で": "て", "ど": "と", "ば": "は", "び": "ひ", "ぶ": "ふ", "べ": "へ", "ぼ": "ほ", "ゔ": "う" };
+  static SEMI = { "ぱ": "は", "ぴ": "ひ", "ぷ": "ふ", "ぺ": "へ", "ぽ": "ほ" };
+  static SMALL = { "ぁ": "あ", "ぃ": "い", "ぅ": "う", "ぇ": "え", "ぉ": "お", "っ": "つ", "ゃ": "や", "ゅ": "ゆ", "ょ": "よ", "ゎ": "わ", "ゕ": "か", "ゖ": "け" };
+  static vowelOf(base) {
+    const i = Gojuon.SEION.indexOf(base);
+    if (base === "ん") return "ん";
+    if (base === "や") return "あ";
+    if (base === "ゆ") return "う";
+    if (base === "よ") return "お";
+    if (base === "わ") return "あ";
+    if (base === "ゐ") return "い";
+    if (base === "ゑ") return "え";
+    if (base === "を") return "お";
+    return i >= 0 && i < 35 ? "あいうえお"[i % 5] : i >= 38 && i < 43 ? "あいうえお"[(i - 38) % 5] : "";
+  }
+  static unit(ch) {
+    if (Gojuon.SEION.includes(ch)) return { base: ch, voice: 0, size: 3 };
+    if (Gojuon.VOICED[ch]) return { base: Gojuon.VOICED[ch], voice: 1, size: 3 };
+    if (Gojuon.SEMI[ch]) return { base: Gojuon.SEMI[ch], voice: 2, size: 3 };
+    if (Gojuon.SMALL[ch]) return { base: Gojuon.SMALL[ch], voice: 0, size: 1 };
+    return null;
+  }
+  static primaryOf(ch) {
+    const kana = Gojuon.SEION.indexOf(ch);
+    if (kana >= 0) return 3 * 0x10000 + kana;
+    if (/\s/.test(ch)) return 0;
+    if (/[0-9]/.test(ch)) return 1 * 0x10000 + ch.charCodeAt(0);
+    if (/[a-z]/i.test(ch)) return 2 * 0x10000 + ch.toLowerCase().charCodeAt(0);
+    if (/[\p{P}\p{S}]/u.test(ch)) return 0x100 + ch.codePointAt(0) % 0xff00;
+    return 4 * 0x10000 + ch.codePointAt(0);
+  }
+  static key(reading) {
+    const src = YomiDict.toHiragana(reading).replace(USER_SETTINGS.yomi.dropChars, "");
+    const p = [];
+    const v = [];
+    const z = [];
+    let prev = null;
+    for (const ch of src) {
+      let u = Gojuon.unit(ch);
+      if (!u && ch === "ー" && prev) u = { base: Gojuon.vowelOf(prev.base) || prev.base, voice: 0, size: 0 };
+      else if (!u && (ch === "ゝ" || ch === "ゞ") && prev) u = { base: prev.base, voice: ch === "ゞ" ? 1 : 0, size: 2 };
+      if (u) {
+        p.push(Gojuon.primaryOf(u.base));
+        v.push(u.voice);
+        z.push(u.size);
+        prev = u;
+      } else {
+        p.push(Gojuon.primaryOf(ch));
+        v.push(0);
+        z.push(3);
+        prev = null;
+      }
+    }
+    return { p, v, z };
+  }
+  static cmpArr(a, b) {
+    const n = Math.min(a.length, b.length);
+    for (let i = 0; i < n; i++) if (a[i] !== b[i]) return a[i] - b[i];
+    return a.length - b.length;
+  }
+  static compare(a, b) {
+    const ka = Gojuon.key(a);
+    const kb = Gojuon.key(b);
+    return Gojuon.cmpArr(ka.p, kb.p) || Gojuon.cmpArr(ka.v, kb.v) || Gojuon.cmpArr(ka.z, kb.z);
+  }
+}
+
+class YomiPanel {
+  constructor(app) {
+    this.app = app;
+    this.$ = (id) => UI.byId(id);
+    this.section = this.$("sec-yomi");
+    this.handlers = {
+      click: (e) => {
+        const file = e.target.closest("[data-yomi-file]");
+        if (file) { this.$(`file-yomi-${file.dataset.yomiFile}`).click(); return; }
+        const url = e.target.closest("[data-yomi-url]");
+        if (url) { this.loadUrl(url.dataset.yomiUrl); return; }
+        const clear = e.target.closest("[data-yomi-clear]");
+        if (clear) this.clearSlot(clear.dataset.yomiClear);
+      },
+      fileBase: () => this.loadFile("base"),
+      fileUser: () => this.loadFile("user"),
+      urlBase: () => Prefs.set("yomiUrl:base", this.$("yomi-url-base").value.trim()),
+      urlUser: () => Prefs.set("yomiUrl:user", this.$("yomi-url-user").value.trim()),
+      filter: () => { this.app.view.filter = "yomi"; this.app.view.render(); },
+      exportUser: () => this.exportUser(),
+      sort: () => {
+        Prefs.set("orderMode", this.$("opt-order").value);
+        if (this.app.results.length) this.app.pipeline.set(App.STEP.save, false);
+        this.render();
+      }
+    };
+    this.bindings = [
+      [this.section, "click", this.handlers.click],
+      [this.$("file-yomi-base"), "change", this.handlers.fileBase],
+      [this.$("file-yomi-user"), "change", this.handlers.fileUser],
+      [this.$("yomi-url-base"), "change", this.handlers.urlBase],
+      [this.$("yomi-url-user"), "change", this.handlers.urlUser],
+      [this.$("btn-yomi-filter"), "click", this.handlers.filter],
+      [this.$("btn-yomi-export"), "click", this.handlers.exportUser],
+      [this.$("opt-order"), "change", this.handlers.sort]
+    ];
+    for (const [el, ev, fn] of this.bindings) el.addEventListener(ev, fn);
+    this.$("yomi-url-base").value = Prefs.get("yomiUrl:base", "");
+    this.$("yomi-url-user").value = Prefs.get("yomiUrl:user", "");
+    this.$("opt-order").value = Prefs.get("orderMode", "");
+    this.render();
+    this.restoreCache();
+  }
+  slotName(slot) {
+    return USER_SETTINGS.text.yomiSlot[slot];
+  }
+  async restoreCache() {
+    for (const slot of USER_SETTINGS.yomi.slots) {
+      try {
+        const rec = await YomiStore.get(slot);
+        if (rec?.text) this.app.yomiDict.set(slot, rec);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    this.render();
+    if (this.app.yomiDict.has()) this.app.onYomiChanged();
+  }
+  busy() {
+    if (!this.app.activity.isBusy() && !this.app.aiAbort) return false;
+    this.app.setStatus(USER_SETTINGS.text.dropBusy, true);
+    return true;
+  }
+  async loadFile(slot) {
+    const input = this.$(`file-yomi-${slot}`);
+    const file = input.files[0];
+    input.value = "";
+    if (!file || this.busy()) return;
+    await this.store(slot, { name: file.name, origin: "file", text: await file.text() });
+  }
+  async loadUrl(slot) {
+    const t = USER_SETTINGS.text;
+    if (this.busy()) return;
+    const url = YomiDict.rawUrl(this.$(`yomi-url-${slot}`).value);
+    if (!url) { this.app.setStatus(t.yomiNeedUrl, true); return; }
+    Prefs.set(`yomiUrl:${slot}`, this.$(`yomi-url-${slot}`).value.trim());
+    const ctrl = new AbortController();
+    this.app.activity.start(t.actYomiFetch, () => ctrl.abort());
+    let text = "";
+    try {
+      const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      text = await res.text();
+    } catch (err) {
+      console.error(err);
+      this.app.setStatus(t.yomiLoadError(this.slotName(slot), String(err?.message || err)), true);
+      return;
+    } finally {
+      this.app.activity.end();
+    }
+    await this.store(slot, { name: decodeURIComponent(url.split("/").pop() || url), origin: url, text });
+  }
+  async store(slot, record) {
+    const t = USER_SETTINGS.text;
+    const rec = { ...record, loadedAt: new Date().toISOString() };
+    let n = 0;
+    try {
+      n = this.app.yomiDict.set(slot, rec);
+    } catch (err) {
+      this.app.setStatus(t.yomiLoadError(this.slotName(slot), String(err?.message || err)), true);
+      return;
+    }
+    try {
+      await YomiStore.put(slot, rec);
+    } catch (err) {
+      console.error(err);
+    }
+    this.app.setStatus(t.yomiLoaded(this.slotName(slot), n));
+    this.render();
+    this.app.onYomiChanged();
+  }
+  async clearSlot(slot) {
+    if (this.busy() || !this.app.yomiDict.info(slot)) return;
+    this.app.yomiDict.clear(slot);
+    try {
+      await YomiStore.remove(slot);
+    } catch (err) {
+      console.error(err);
+    }
+    this.app.setStatus(USER_SETTINGS.text.yomiCleared2(this.slotName(slot)));
+    this.render();
+    this.app.onYomiChanged();
+  }
+  async exportUser() {
+    const t = USER_SETTINGS.text;
+    const manual = this.app.results.map((r) => [r.entry.term, this.app.manualYomi.get(r.entry.row)]).filter(([, y]) => y);
+    if (!manual.length) { this.app.setStatus(t.yomiNothingToExport, true); return; }
+    const merged = new Map([...(this.app.yomiDict.info("user")?.map || new Map())].map(([w, v]) => [w, [v.reading, ...v.alts]]));
+    for (const [term, y] of manual) merged.set(YomiDict.wordKey(term), [y]);
+    const lines = [t.yomiUserHeader, ...[...merged].sort((a, b) => a[0].localeCompare(b[0], "ja")).map(([w, [y, ...alts]]) => [w, y, alts.join("、")].filter(Boolean).join("\t"))];
+    const text = `${lines.join("\n")}\n`;
+    const name = USER_SETTINGS.yomi.exportName;
+    this.app.download(new Blob([text], { type: "text/tab-separated-values;charset=utf-8" }), name);
+    await this.store("user", { name, origin: "export", text });
+    this.app.setStatus(t.yomiExported(name, merged.size));
+  }
+  render() {
+    const t = USER_SETTINGS.text;
+    for (const slot of USER_SETTINGS.yomi.slots) {
+      const info = this.app.yomiDict.info(slot);
+      this.$(`yomi-info-${slot}`).textContent = info ? t.yomiSlotInfo(info.name, info.map.size, new Date(info.loadedAt).toLocaleString("ja-JP")) : t.yomiSlotNone;
+      this.section.querySelector(`[data-yomi-clear="${slot}"]`).disabled = !info;
+    }
+    const view = this.app.view;
+    const rows = view && !view.isSample ? view.rows : [];
+    const counts = this.app.yomiCounts(rows);
+    this.$("yomi-status").textContent = rows.length ? t.yomiStats(counts) : t.yomiNoResults;
+    this.$("btn-yomi-filter").disabled = !counts.none;
+    this.$("btn-yomi-export").disabled = !rows.some((r) => r.yomiSource === "manual");
+    this.$("sort-note").textContent = t.orderNote[this.$("opt-order").value || "none"];
+  }
+  destroy() {
+    for (const [el, ev, fn] of this.bindings) el.removeEventListener(ev, fn);
+  }
+}
+
+class OutputPanel {
+  constructor(app) {
+    this.app = app;
+    this.$ = (id) => UI.byId(id);
+    this.list = this.$("out-list");
+    this.handlers = {
+      click: (e) => {
+        const move = e.target.closest("button[data-out-move]");
+        if (move) { this.move(move.dataset.role, parseInt(move.dataset.outMove, 10)); return; }
+      },
+      change: (e) => {
+        const cb = e.target.closest("input[data-out-toggle]");
+        if (cb) this.toggle(cb.dataset.outToggle, cb.checked);
+      },
+      reset: () => {
+        if (!this.ready()) return;
+        this.app.excel.resetOutput(this.kind());
+        this.changed();
+      }
+    };
+    this.bindings = [
+      [this.list, "click", this.handlers.click],
+      [this.list, "change", this.handlers.change],
+      [this.$("btn-out-reset"), "click", this.handlers.reset]
+    ];
+    for (const [el, ev, fn] of this.bindings) el.addEventListener(ev, fn);
+    this.render();
+  }
+  kind() {
+    return this.app.listMode().proof ? "proof" : "normal";
+  }
+  ready() {
+    return !!(this.app.excel.workbook && this.app.excel.mapping.output);
+  }
+  items() {
+    return this.app.excel.mapping.output[this.kind()];
+  }
+  ordered() {
+    const items = this.items();
+    const on = items.filter((x) => x.col).sort((a, b) => a.col - b.col);
+    return on.concat(items.filter((x) => !x.col));
+  }
+  toggle(role, on) {
+    if (!this.ready()) return;
+    const item = this.items().find((x) => x.role === role);
+    if (!item) return;
+    const start = Math.min(...ExcelIO.columnsOf(this.items()));
+    item.col = on ? this.app.excel.nextOutputColumn(this.kind()) : 0;
+    this.app.excel.compactOutput(this.kind(), start);
+    this.changed();
+  }
+  move(role, dir) {
+    if (!this.ready()) return;
+    const on = this.ordered().filter((x) => x.col);
+    const i = on.findIndex((x) => x.role === role);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= on.length) return;
+    [on[i].col, on[j].col] = [on[j].col, on[i].col];
+    this.changed();
+  }
+  changed() {
+    this.app.excel.outputAuto = false;
+    if (this.app.results.length) this.app.pipeline.set(App.STEP.save, false);
+    this.app.setStatus(USER_SETTINGS.text.outChanged);
+    this.app.refreshButtons();
+    this.render();
+  }
+  render() {
+    const t = USER_SETTINGS.text;
+    const doc = this.list.ownerDocument;
+    if (!this.ready()) {
+      this.list.replaceChildren();
+      this.$("out-mode-note").textContent = t.outNoWorkbook;
+      this.$("btn-out-reset").disabled = true;
+      this.$("out-info").textContent = "";
+      return;
+    }
+    const kind = this.kind();
+    this.$("out-mode-note").textContent = kind === "proof" ? t.outModeProof : t.outModeNormal;
+    this.$("btn-out-reset").disabled = false;
+    const ordered = this.ordered();
+    const onCount = ordered.filter((x) => x.col).length;
+    this.list.replaceChildren(...ordered.map((x, i) => {
+      const li = doc.createElement("li");
+      if (!x.col) li.className = "off";
+      const cb = doc.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!x.col;
+      cb.dataset.outToggle = x.role;
+      cb.id = `out-${x.role}`;
+      const label = doc.createElement("label");
+      label.htmlFor = cb.id;
+      label.textContent = ExcelIO.outputLabel(kind, x.role);
+      const col = doc.createElement("span");
+      col.className = "out-col";
+      col.textContent = x.col ? `${TextNormalizer.columnLetter(x.col)}列` : "—";
+      const btn = (dir, text, title) => {
+        const b = doc.createElement("button");
+        b.type = "button";
+        b.dataset.outMove = dir;
+        b.dataset.role = x.role;
+        b.textContent = text;
+        b.title = title;
+        b.disabled = !x.col || (dir < 0 ? i === 0 : i >= onCount - 1);
+        return b;
+      };
+      li.append(cb, label, col, btn(-1, "↑", t.outUp), btn(1, "↓", t.outDown));
+      return li;
+    }));
+    const problem = this.app.excel.outputProblem(kind);
+    const info = this.$("out-info");
+    info.textContent = problem;
+    info.style.color = problem ? "var(--danger)" : "";
+  }
+  destroy() {
+    for (const [el, ev, fn] of this.bindings) el.removeEventListener(ev, fn);
+  }
+}
+
 class ConfirmDialog {
   static ask(doc, { title, message, ok, cancel }) {
     return new Promise((resolve) => {
@@ -7026,6 +8259,13 @@ class App {
     this.folder = new PanelFolder(this);
     this.sections = new SectionFolder(this.$("settings-panel"));
     this.hitColors = new HitColors(this);
+    this.yomiDict = new YomiDict();
+    this.yomiOn = () => this.yomiDict.has() || !!this.excel?.dataRoles?.has("yomi");
+    this.excel.yomiOn = this.yomiOn;
+    this.manualYomi = new Map();
+    this.pendingJson = null;
+    this.yomiPanel = new YomiPanel(this);
+    this.outputPanel = new OutputPanel(this);
     this.$("tagline").textContent = USER_SETTINGS.text.tagline;
     this.drops = [
       new FileDrop(this.$("drop-pdf"), this.$("file-pdf"), (files) => this.loadFiles(files)),
@@ -7045,6 +8285,14 @@ class App {
         this.save();
       },
       savePdf: () => { if (!this.activity.isBusy()) this.savePdf(); },
+      saveJson: () => { if (!this.activity.isBusy()) this.saveJson(); },
+      loadJson: () => this.$("file-json").click(),
+      jsonPicked: () => {
+        const input = this.$("file-json");
+        const files = [...input.files];
+        input.value = "";
+        if (files.length) this.loadFiles(files);
+      },
       pdfOpts: () => this.renderPdfExportNote(),
       editNombre: () => this.editor.open("nombre"),
       editArea: () => this.editor.open("area"),
@@ -7114,6 +8362,9 @@ class App {
       [this.$("btn-save"), "click", this.handlers.save],
       [this.$("btn-rerun"), "click", this.handlers.run],
       [this.$("btn-save-pdf"), "click", this.handlers.savePdf],
+      [this.$("btn-save-json"), "click", this.handlers.saveJson],
+      [this.$("btn-load-json"), "click", this.handlers.loadJson],
+      [this.$("file-json"), "change", this.handlers.jsonPicked],
       [this.$("opt-pdf-adopt"), "change", this.handlers.pdfOpts],
       [this.$("opt-pdf-hold"), "change", this.handlers.pdfOpts],
       [this.$("opt-pdf-exclude"), "change", this.handlers.pdfOpts],
@@ -7167,15 +8418,24 @@ class App {
     if (this.activity.isBusy() || this.aiAbort) { this.setStatus(t.dropBusy, true); return; }
     const isPdf = (f) => /\.pdf$/i.test(f.name) || f.type === "application/pdf";
     const isXlsx = (f) => /\.xlsx$/i.test(f.name) || f.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    const isJson = (f) => /\.json$/i.test(f.name) || f.type === "application/json";
+    const isYomi = (f) => /\.(tsv|csv|txt)$/i.test(f.name);
     const pdfs = list.filter(isPdf);
     const xlsx = list.filter(isXlsx);
-    const unknown = list.filter((f) => !isPdf(f) && !isXlsx(f));
-    if (!pdfs.length && !xlsx.length) { this.setStatus(t.dropUnknown(unknown.map((f) => f.name).join("、")), true); return; }
-    if (this.results.length && !(await ConfirmDialog.ask(document, { title: t.confirmLoadTitle, message: t.confirmLoad(this.hasUnsavedWork()), ok: t.confirmLoadOk }))) return;
+    const jsons = list.filter(isJson);
+    const yomiFiles = list.filter(isYomi);
+    const unknown = list.filter((f) => !isPdf(f) && !isXlsx(f) && !isJson(f) && !isYomi(f));
+    if (!pdfs.length && !xlsx.length && !jsons.length) {
+      this.setStatus(yomiFiles.length && !unknown.length ? t.yomiDropHere : t.dropUnknown(unknown.concat(yomiFiles).map((f) => f.name).join("、")), true);
+      return;
+    }
+    if ((pdfs.length || xlsx.length || jsons.length) && this.results.length && !(await ConfirmDialog.ask(document, { title: t.confirmLoadTitle, message: t.confirmLoad(this.hasUnsavedWork()), ok: t.confirmLoadOk }))) return;
     if (pdfs.length) await this.loadPdf(pdfs[0]);
     if (xlsx.length) await this.loadExcel(xlsx[0]);
+    if (jsons.length && !(await this.loadStateJson(jsons[0], xlsx.length > 0))) return;
     await this.maybeAutoRestore();
     const notes = [];
+    if (yomiFiles.length) notes.push(t.yomiDropHere);
     if (pdfs.length > 1) notes.push(t.dropManyPdf);
     if (unknown.length) notes.push(t.dropUnknown(unknown.map((f) => f.name).join("、")));
     if (notes.length) this.setStatus(notes.join(" "), true);
@@ -7254,6 +8514,9 @@ class App {
     this.$("btn-run").disabled = busy || !(this.pdfReady && this.nombreResult && this.entries.length && this.fontFilter.selected.size);
     this.$("btn-save").disabled = busy || !this.results.length || !!this.stale;
     this.$("btn-save-pdf").disabled = busy || !this.results.length || !this.pdfFile || !!this.stale;
+    this.$("btn-save-json").disabled = busy || !this.results.length;
+    this.yomiPanel?.render();
+    this.outputPanel?.render();
     this.$("btn-rerun").disabled = this.$("btn-run").disabled;
     this.renderPdfExportNote();
     const aiReady = this.llmPanel?.isReady() && this.results.length > 0 && !busy;
@@ -7307,6 +8570,7 @@ class App {
     this.nombreAreas.clear();
     this.searchAreas.clear();
     this.editor.spread = 0;
+    this.editor.seenModes.clear();
     this.colorAbort = true;
     for (const s of ["pdf", "judge", "nombre", "font"]) this.pipeline.set(App.STEP[s], false);
     this.invalidateResults();
@@ -7363,6 +8627,7 @@ class App {
     } catch (err) {
       console.error(err);
       endLoading();
+      this.clearPdfState();
       if (err?.cancelled) {
         zone.classList.remove("loaded");
         hint.replaceChildren(Object.assign(document.createElement("strong"), { textContent: t.pdfDropTitle }), t.pdfDropHint);
@@ -7374,6 +8639,20 @@ class App {
       }
     }
     this.refreshButtons();
+  }
+  clearPdfState() {
+    this.pdfReady = false;
+    this.pdfFile = null;
+    this.pdfName = "";
+    this.$("sec-area").classList.add("locked");
+    this.$("sec-font").classList.add("locked");
+    this.$("diagnosis").hidden = true;
+    this.fontFilter.load(new Map(), []);
+    this.styleFilter.loadSizes([]);
+    this.$("color-status").textContent = "";
+    this.setPill("pill-font", "");
+    this.updateNombre();
+    this.viewer.clear({ resetPage: true });
   }
   async analyzeColors() {
     const t = USER_SETTINGS.text;
@@ -7513,20 +8792,20 @@ class App {
     this.termRules.clear();
     try {
       await this.excel.load(file);
+      this.manualYomi.clear();
       const st = this.excel.savedState;
-      this.baselineFixed = !!st?.baseline;
-      this.baseline = new Map(st?.baseline || []);
-      this.baselinePages = !!st?.baselinePages;
-      this.listOrigin = st ? st.settings?.listOrigin || "app" : "";
-      this.autoRestorePending = !!st;
-      this.settingsAppliedFor = "";
+      this.adoptSavedState(st);
       this.$("drop-xlsx").classList.add("loaded");
       this.$("hint-xlsx").textContent = t.xlsxLoaded(file.name);
       this.mapper.render();
       this.onMappingChanged();
+      this.excel.initOutput(this.yomiDict.has());
       this.renderStateBox();
       const listed = this.entries.some((e) => e.list.hasAny);
-      this.setStatus(st ? "" : listed && !this.nombreResult ? (this.listOrigin === "premade" ? t.proofReady : t.listBaseReady) : this.nombreResult || !this.pdfReady ? "" : t.needNombre);
+      const pageWarn = this.pageListWarning();
+      if (this.pendingJson) this.applyPendingJson();
+      else if (pageWarn) this.setStatus(pageWarn, true);
+      else this.setStatus(st ? "" : listed && !this.nombreResult ? (this.listOrigin === "premade" ? t.proofReady : t.listBaseReady) : this.nombreResult || !this.pdfReady ? "" : t.needNombre);
     } catch (err) {
       console.error(err);
       this.entries = [];
@@ -7541,7 +8820,8 @@ class App {
     this.entries = this.excel.entries();
     const ok = this.entries.length > 0;
     const problem = this.mappingProblem();
-    this.mapper.setInfo(problem || (ok ? t.mapInfo(this.entries.length, this.excel.sheet().name) : t.noTerms), !ok || !!problem);
+    const pageWarn = this.pageListWarning();
+    this.mapper.setInfo(problem || [ok ? t.mapInfo(this.entries.length, this.excel.sheet().name) : t.noTerms, pageWarn].filter(Boolean).join(" "), !ok || !!problem || !!pageWarn);
     this.setPill("pill-xlsx", ok ? "ok" : "warn");
     this.pipeline.set(App.STEP.excel, ok);
     this.renderHeaderNote();
@@ -7551,6 +8831,78 @@ class App {
     this.$("opt-listbase").checked = listed;
     this.renderListBaseNote();
     this.invalidateResults();
+  }
+  adoptSavedState(st) {
+    this.baselineFixed = !!st?.baseline;
+    this.baseline = new Map(st?.baseline || []);
+    this.baselinePages = !!st?.baselinePages;
+    this.listOrigin = st ? st.settings?.listOrigin || "app" : "";
+    this.autoRestorePending = !!st;
+    this.settingsAppliedFor = "";
+  }
+  async loadStateJson(file, hasExcel) {
+    const t = USER_SETTINGS.text;
+    let st = null;
+    try {
+      st = JSON.parse(await file.text());
+    } catch (err) {
+      console.error(err);
+    }
+    if (!st || st.app !== USER_SETTINGS.stateApp || !Array.isArray(st.terms)) { this.setStatus(t.jsonError, true); return false; }
+    this.pendingJson = { state: st, name: file.name };
+    if (!hasExcel && st.excel?.data) {
+      let bytes = null;
+      try { bytes = PdfReader.base64ToBytes(st.excel.data); } catch (err) { console.error(err); }
+      if (bytes) {
+        await this.loadExcel(new File([bytes], st.excel.name || "list.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+        return !!this.excel.workbook;
+      }
+    }
+    if (this.excel.workbook) this.applyPendingJson();
+    else this.setStatus(t.jsonWaitExcel);
+    this.refreshButtons();
+    return true;
+  }
+  applyPendingJson() {
+    const t = USER_SETTINGS.text;
+    const p = this.pendingJson;
+    if (!p) return;
+    this.pendingJson = null;
+    const st = p.state;
+    this.excel.savedState = st;
+    this.excel.originalNotes = new Map(st.originalNotes || []);
+    this.adoptSavedState(st);
+    if (!this.listOrigin) this.listOrigin = "app";
+    this.renderListBaseNote();
+    this.renderStateBox();
+    const other = st.excel?.name && st.excel.name !== this.excel.name;
+    this.setStatus(other ? t.jsonOtherExcel(st.excel.name, this.excel.name) : t.jsonApplied(p.name), !!other);
+  }
+  static toBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    const step = USER_SETTINGS.base64Chunk;
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += step) bin += String.fromCharCode(...bytes.subarray(i, i + step));
+    return btoa(bin);
+  }
+  saveJson() {
+    const t = USER_SETTINGS.text;
+    if (!this.results.length || !this.excel.workbook) { this.setStatus(t.jsonNeedResults, true); return; }
+    const rows = this.results.map((r) => r.compute(this.currentOptions));
+    const state = this.stateObject(0, rows.map((r) => [r.row, this.excel.originalNoteFor(r.row)]));
+    const out = {
+      ...state,
+      kind: USER_SETTINGS.stateJsonKind,
+      excel: { name: this.excel.name, sheet: this.excel.sheet().name, data: App.toBase64(this.excel.buffer) },
+      rows: rows.map((r) => ({ row: r.row, term: r.term, yomi: r.yomi, pages: r.pages, held: r.held, excluded: r.excluded, pending: r.pending, note: r.note, exclNote: r.exclNote, fixes: r.fixes }))
+    };
+    const name = this.excel.outputName().replace(/\.xlsx$/i, USER_SETTINGS.text.jsonSuffix);
+    this.download(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }), name);
+    this.setStatus(t.jsonSaved(name));
+  }
+  pageListWarning() {
+    const items = this.excel.invalidPages || [];
+    return items.length ? USER_SETTINGS.text.listPageInvalid(TextNormalizer.formatList(items, USER_SETTINGS.listLimit)) : "";
   }
   captureBaseline() {
     const listed = this.entries.some((e) => e.list.hasAny);
@@ -7613,10 +8965,10 @@ class App {
     const t = USER_SETTINGS.text;
     const m = this.excel.mapping;
     if (!this.excel.workbook) return "";
-    const outs = [m.pages, m.held, m.excluded, m.note, m.pending, m.fixes, m.exclNote].filter(Boolean);
+    const outs = [m.pages, m.held, m.excluded, m.note, m.pending, m.fixes, m.exclNote, m.yomi, m.sortNote].filter(Boolean);
     if (outs.includes(m.term)) return t.mapSameAsTerm;
     if (new Set(outs).size !== outs.length) return t.mapDuplicate;
-    return "";
+    return this.excel.mapping.output ? this.excel.outputProblem(this.listMode().proof ? "proof" : "normal") : "";
   }
   listMode() {
     const on = this.$("opt-listbase").checked;
@@ -7635,6 +8987,7 @@ class App {
   }
   onListBaseToggle() {
     this.renderListBaseNote();
+    this.refreshButtons();
     if (!this.currentOptions) return;
     this.currentOptions = { ...this.currentOptions, ...this.listMode() };
     this.pipeline.set(App.STEP.save, false);
@@ -7733,9 +9086,11 @@ class App {
     const entry = old.entry;
     const before = entry.term;
     const fresh = ExcelIO.makeEntry(entry.row, value, entry.list);
-    Object.assign(entry, { term: fresh.term, searchKey: fresh.searchKey, bracketStripped: fresh.bracketStripped, edited: true });
+    Object.assign(entry, { term: fresh.term, searchKey: fresh.searchKey, bracketStripped: fresh.bracketStripped, edited: true, yomiList: "" });
+    this.manualYomi.delete(entry.row);
     const result = this.buildResult(entry, old.fontChoice, this.currentOptions);
     result.overrides = old.overrides;
+    result.occStates = old.occStates;
     result.editedCols = old.editedCols;
     result.textEdits = old.textEdits;
     result.noteEdits = old.noteEdits;
@@ -7783,6 +9138,7 @@ class App {
       this.editTerm(index, term);
       return;
     }
+    if (role === "yomi") { this.setManualYomi(index, value); return; }
     if (value === String(row[role] ?? "")) { this.refreshTerm(index); return; }
     let extra = "";
     if (role === "pages" || role === "held" || role === "excluded") {
@@ -7846,6 +9202,7 @@ class App {
     fresh.noteEdits = old.noteEdits;
     fresh.extraPages = old.extraPages;
     fresh.ai = old.ai;
+    fresh.occStates = old.occStates;
     for (const o of old.manualOccs()) fresh.addManual(o);
     this.results[index] = fresh;
     this.refreshTerm(index);
@@ -7905,6 +9262,61 @@ class App {
     }
     result.noteEdits = ne;
   }
+  yomiInfo(entry) {
+    const manual = this.manualYomi.get(entry.row);
+    if (manual) return { text: manual, source: "manual" };
+    if (entry.yomiList) return { text: entry.yomiList, source: "list" };
+    const norm = TextNormalizer.normalize(entry.term);
+    const stripped = TextNormalizer.stripBrackets(norm) || norm;
+    for (const word of [norm, stripped]) {
+      const hit = this.yomiDict.lookup(word);
+      if (hit) return { text: hit.reading, source: "dict", alts: hit.alts };
+    }
+    if (USER_SETTINGS.yomi.kanaChars.test(stripped)) return { text: YomiDict.cleanReading(stripped), source: "kana" };
+    return { text: "", source: "", candidate: this.yomiDict.has() ? this.yomiDict.suggest(stripped) : "" };
+  }
+  setManualYomi(index, text) {
+    const t = USER_SETTINGS.text;
+    const result = this.results[index];
+    if (!result) return;
+    const value = String(text ?? "").trim();
+    const entry = result.entry;
+    if (!value) {
+      this.manualYomi.delete(entry.row);
+      this.setStatus(t.yomiCleared(entry.term));
+    } else if (!YomiDict.isReading(value)) {
+      this.setStatus(t.yomiInvalid, true);
+      this.refreshTerm(index);
+      return;
+    } else {
+      this.manualYomi.set(entry.row, YomiDict.cleanReading(value));
+      this.setStatus(t.yomiSet(entry.term, YomiDict.cleanReading(value)));
+    }
+    this.refreshTerm(index);
+    this.pipeline.set(App.STEP.save, false);
+    this.refreshButtons();
+  }
+  acceptYomiCandidate(index) {
+    const result = this.results[index];
+    if (!result) return;
+    const info = this.yomiInfo(result.entry);
+    if (info.candidate) this.setManualYomi(index, info.candidate);
+  }
+  yomiCounts(rows) {
+    const c = { dict: 0, kana: 0, list: 0, manual: 0, none: 0, cand: 0 };
+    for (const r of rows) {
+      if (!r.yomi) { c.none++; if (r.yomiCandidate) c.cand++; } else c[r.yomiSource] = (c[r.yomiSource] || 0) + 1;
+    }
+    return c;
+  }
+  onYomiChanged() {
+    if (this.excel.workbook && this.excel.outputAuto) {
+      this.excel.initOutput(this.yomiDict.has());
+      this.outputPanel?.render();
+    }
+    if (!this.results.length || this.activity.isBusy()) { this.refreshButtons(); return; }
+    this.recomputeAll(USER_SETTINGS.text.actYomi);
+  }
   revertCell(index, role) {
     const t = USER_SETTINGS.text;
     const result = this.results[index];
@@ -7916,6 +9328,8 @@ class App {
         if (!result.byPage.has(p)) result.extraPages.delete(p);
       }
       for (const r of ["pages", "held", "excluded"]) result.editedCols.delete(r);
+    } else if (role === "yomi") {
+      this.manualYomi.delete(result.entry.row);
     } else {
       delete result.textEdits[role];
       if (role === "note") result.noteEdits = { lines: {}, extra: [] };
@@ -7961,8 +9375,8 @@ class App {
     if (mismatch) warn.textContent = `${t.stateMismatch(st.pdf.pages, this.pdf.pages.length)}${this.settingsAppliedFor ? t.settingsOnlyNote : ""}`;
     this.refreshButtons();
   }
-  buildState(offset, originalNotes) {
-    const state = this.stateObject(offset, originalNotes);
+  buildState(offset, originalNotes, rowMap, patch) {
+    const state = this.stateObject(offset, originalNotes, rowMap, patch);
     return { state, summary: this.settingsSummary(state) };
   }
   settingsSummary(st) {
@@ -7982,7 +9396,10 @@ class App {
     rows.push([L.savedAt, new Date(st.savedAt).toLocaleString("ja-JP")]);
     rows.push([L.pdf, `${st.pdf.name}（${st.pdf.pages}ページ）`]);
     rows.push([L.sheet, `${st.mapping.sheetName}（${L.startRow(st.mapping.start)}）`]);
-    rows.push([L.columns, [`${L.colTerm}：${col(st.mapping.term)}`, `${L.colPages}：${col(st.mapping.pages)}`, `${L.colHeld}：${col(st.mapping.held)}`, `${L.colExcluded}：${col(st.mapping.excluded)}`, `${L.colNote}：${col(st.mapping.note)}`, `${L.colPending}：${col(st.mapping.pending)}`, `${L.colFixes}：${col(st.mapping.fixes)}`, `${L.colExclNote}：${col(st.mapping.exclNote)}`].join("\n")]);
+    rows.push([L.columns, [`${L.colTerm}：${col(st.mapping.term)}`, `${L.colPages}：${col(st.mapping.pages)}`, `${L.colHeld}：${col(st.mapping.held)}`, `${L.colExcluded}：${col(st.mapping.excluded)}`, `${L.colNote}：${col(st.mapping.note)}`, `${L.colPending}：${col(st.mapping.pending)}`, `${L.colFixes}：${col(st.mapping.fixes)}`, `${L.colExclNote}：${col(st.mapping.exclNote)}`, `${L.colYomi}：${col(st.mapping.yomi)}`, `${L.colSortNote}：${col(st.mapping.sortNote)}`].join("\n")]);
+    const outKind = s.listBase && s.listOrigin === "premade" ? "proof" : "normal";
+    const outItems = (st.mapping.output?.[outKind] || []).filter((x) => x.col).sort((a, b) => a.col - b.col);
+    rows.push([L.output, outItems.length ? outItems.map((x) => `${col(x.col)}：${ExcelIO.outputLabel(outKind, x.role)}`).join("\n") : L.none]);
     rows.push([L.secPages, null]);
     rows.push([L.nombre, s.serial ? L.serial(s.firstPage) : areas(s.nombreAreas) || L.notSet]);
     rows.push([L.firstSide, s.firstSide === "left" ? t.sideLeft : t.sideRight]);
@@ -8048,11 +9465,17 @@ class App {
     const aiModels = [...new Set(st.terms.map((x) => x.ai?.model).filter(Boolean))];
     rows.push([L.aiModel, aiModels.length ? aiModels.join("、") : L.aiNone]);
     rows.push([L.instruction, s.aiInstruction ? s.aiInstruction : L.none]);
+    const lists = USER_SETTINGS.yomi.slots.map((slot) => this.yomiDict.info(slot)).filter(Boolean).map((x) => `${x.name}（${x.map.size.toLocaleString()}語）`);
+    rows.push([L.yomiLists, lists.length ? lists.join("\n") : L.none]);
+    rows.push([L.yomi, t.yomiStats(this.yomiCounts(computed))]);
+    const sorted = this.excel.sortInfo;
+    const orderLabel = { sort: L.sortOn, check: L.sortCheck }[s.order] || L.sortOff;
+    rows.push([L.sort, `${orderLabel}${sorted ? `\n${this.orderResultText()}` : ""}`]);
     const ruled = st.terms.reduce((n, x) => n + x.overrides.filter(([, o]) => o.source === "rule").length, 0);
     rows.push([L.ruleChanges, `${ruled}ページ`]);
     return rows;
   }
-  stateObject(offset, originalNotes) {
+  stateObject(offset, originalNotes, rowMap = (row) => row + offset, patch = {}) {
     return {
       app: USER_SETTINGS.stateApp,
       version: USER_SETTINGS.stateVersion,
@@ -8079,13 +9502,15 @@ class App {
         header: this.$("opt-header").checked,
         listBase: this.$("opt-listbase").checked,
         listOrigin: this.listOrigin || "app",
-        aiInstruction: this.$("ai-instruction").value
+        aiInstruction: this.$("ai-instruction").value,
+        order: this.orderMode()
       },
-      mapping: { ...this.excel.mapping, sheetName: this.excel.sheet().name, start: this.excel.mapping.start + offset },
+      mapping: { ...this.excel.mapping, ...patch, sheetName: this.excel.sheet().name, start: this.excel.mapping.start + offset },
       globalRules: this.globalRules,
       terms: this.results.map((r) => ({
-        row: r.entry.row + offset,
+        row: rowMap(r.entry.row),
         term: r.entry.term,
+        yomi: this.manualYomi.get(r.entry.row) || "",
         fontChoice: r.fontChoice,
         rules: this.termRulesFor(r.entry.row),
         overrides: [...r.overrides],
@@ -8098,7 +9523,7 @@ class App {
         ai: r.ai ? { pages: [...(r.ai.pages || new Map())], error: r.ai.error || "", model: r.ai.model || "" } : null
       })),
       originalNotes: [...originalNotes],
-      baseline: [...this.baseline].map(([row, b]) => [row + offset, b]),
+      baseline: [...this.baseline].map(([row, b]) => [rowMap(row), b]),
       baselinePages: this.baselinePages
     };
   }
@@ -8155,12 +9580,17 @@ class App {
     delete this.excel.mapping.sheetName;
     this.mapper.render();
     this.onMappingChanged();
+    this.excel.applySavedOutput(m);
     if (s.listBase === false) { this.$("opt-listbase").checked = false; this.renderListBaseNote(); }
     this.globalRules = st.globalRules || [];
     this.termFonts.clear();
     this.termRules.clear();
+    this.manualYomi.clear();
+    if (typeof s.order === "string") this.$("opt-order").value = s.order;
+    else if (typeof s.sort === "boolean") this.$("opt-order").value = s.sort ? "sort" : "";
     for (const term of st.terms || []) {
       const e = this.entries.find((x) => x.row === term.row && x.term === term.term) || this.entries.find((x) => x.term === term.term);
+      if (term.yomi && YomiDict.isReading(term.yomi)) this.manualYomi.set(e ? e.row : term.row, YomiDict.cleanReading(term.yomi));
       if (e && term.excludeWords?.length) e.excludeWords = [...term.excludeWords];
       if (e && term.searchWords?.length) e.searchWords = [...term.searchWords];
       if (term.fontChoice) this.termFonts.set(term.row, term.fontChoice);
@@ -8205,7 +9635,7 @@ class App {
     const t = USER_SETTINGS.text;
     const on = this.$("opt-header").checked;
     const start = this.excel.mapping.start;
-    this.$("header-note").textContent = !on || !this.excel.workbook ? "" : start <= 1 ? t.headerNoteInsert : t.headerNoteOverwrite(start - 1);
+    this.$("header-note").textContent = !on || !this.excel.workbook ? "" : start <= 1 ? (this.excel.canInsertHeader() ? t.headerNoteInsert : t.headerNoteSkip) : t.headerNoteOverwrite(start - 1);
   }
   fontChoices() {
     const t = USER_SETTINGS.text;
@@ -8418,6 +9848,7 @@ class App {
       fixes: (r, raw) => this.fixesFor(r, raw),
       termChange: (r) => this.termChangeText(r),
       pageExists: (pageNo) => (this.nombreResult?.numbers || []).includes(pageNo),
+      yomi: () => this.yomiInfo(source),
       termEdited: () => {
         if (!this.baseline.size) return false;
         const b = this.baseline.get(source.row);
@@ -8900,13 +10331,39 @@ class App {
       this.refreshButtons();
     }
   }
+  orderResultText() {
+    const t = USER_SETTINGS.text;
+    const info = this.excel.sortInfo;
+    if (!info) return "";
+    return info.mode === "sort" ? t.sortDone(info.moved, info.tail) : t.checkDone(info.misplaced, info.unknown);
+  }
+  orderMode() {
+    return this.$("opt-order").value || "";
+  }
   async save() {
+    const t = USER_SETTINGS.text;
+    let order = this.orderMode();
+    if (order === "sort") {
+      const preview = this.results.map((r) => r.compute(this.currentOptions));
+      if (!this.excel.canSortRows(preview)) {
+        if (!(await ConfirmDialog.ask(document, { title: t.sortBlockedTitle, message: t.sortBlocked, ok: t.sortBlockedOk }))) return;
+        order = "check";
+      } else {
+        const unknown = preview.filter((r) => !r.yomi).length;
+        if (unknown && !(await ConfirmDialog.ask(document, { title: t.sortConfirmTitle, message: t.sortConfirm(unknown), ok: t.sortConfirmOk }))) return;
+      }
+      if (this.activity.isBusy()) return;
+    }
     this.activity.start(USER_SETTINGS.text.actSave);
     await tick();
     let blob, name;
     try {
       const rows = this.results.map((r) => r.compute(this.currentOptions));
-      ({ blob, name } = await this.excel.export(rows, { header: this.$("opt-header").checked, proof: !!this.currentOptions?.proof, buildState: (offset, notes) => this.buildState(offset, notes) }));
+      ({ blob, name } = await this.excel.export(rows, { header: this.$("opt-header").checked, proof: !!this.currentOptions?.proof, order, buildState: (offset, notes, rowMap, patch) => this.buildState(offset, notes, rowMap, patch) }));
+    } catch (err) {
+      console.error(err);
+      this.setStatus(USER_SETTINGS.text.saveError(String(err?.message || err)), true);
+      return;
     } finally {
       this.activity.end();
     }
@@ -8919,7 +10376,7 @@ class App {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     this.pipeline.set(App.STEP.save, true);
-    this.setStatus(USER_SETTINGS.text.saved(name));
+    this.setStatus(`${USER_SETTINGS.text.saved(name)}${this.excel.headerSkipped ? USER_SETTINGS.text.headerSkipped : ""}${this.orderResultText()}`);
   }
   destroy() {
     this.drops.forEach((d) => d.destroy());
@@ -8940,6 +10397,8 @@ class App {
     this.folder.destroy();
     this.sections.destroy();
     this.hitColors.destroy();
+    this.yomiPanel.destroy();
+    this.outputPanel.destroy();
     this.pdf.destroy();
   }
 }
