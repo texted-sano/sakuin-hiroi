@@ -21,11 +21,11 @@
   --accent: #1b1b1b;
   --accent-hover: #000000;
   --on-accent: #ffffff;
-  --accent-text: #0a84d6;
-  --accent-soft: #e2e2e2;
+  --accent-text: #0a66b3;
+  --accent-soft: #dcebfa;
   --on-accent-soft: #1b1b1b;
-  --primary: #0096fa;
-  --primary-hover: #0a84d6;
+  --primary: #0a6fc2;
+  --primary-hover: #085a9e;
   --on-primary: #ffffff;
   --focus: #1b1b1b;
   --knob: #ffffff;
@@ -33,22 +33,32 @@
   --lamp-soft: rgba(230, 134, 25, .18);
   --danger: #c0262c;
   --danger-soft: #ffe1dd;
-  --ok: #2f7d33;
+  --ok: #256b29;
   --ok-soft: #dff2e0;
   --warn-soft: #fae19e;
   --on-warn-soft: #4b3900;
   --hit-adopt-c: #e0262f;
   --hit-hold-c: #1f6fe0;
-  --hit-exclude-c: #1f9d55;
-  --hit-pending-c: #e08600;
+  --hit-exclude-c: #157a40;
+  --hit-pending-c: #a85b00;
   --film: #1b1b1b;
   --paper: #ffffff;
   --radius-xs: 6px;
   --radius-s: 10px;
   --radius-l: 12px;
   --h-control: 32px;
+  --h-small: 28px;
+  --h-large: 40px;
+  --bar-h: 48px;
+  --text-mix: #000000;
+  --text-keep: 82%;
   --topbar-h: 48px;
-  --side-w: 340px;
+  --side-w: 360px;
+  --split: clamp(500px, 34%, 660px);
+  --hit-adopt-t: color-mix(in srgb, var(--hit-adopt-c) var(--text-keep), var(--text-mix));
+  --hit-hold-t: color-mix(in srgb, var(--hit-hold-c) var(--text-keep), var(--text-mix));
+  --hit-exclude-t: color-mix(in srgb, var(--hit-exclude-c) var(--text-keep), var(--text-mix));
+  --hit-pending-t: color-mix(in srgb, var(--hit-pending-c) var(--text-keep), var(--text-mix));
   --font: "Figtree", "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-num: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
   color-scheme: light;
@@ -58,10 +68,10 @@
   :root {
     --bg: #1b1b1b; --surface: #262626; --surface-2: #1b1b1b; --head: #2e2e2e; --ink: #ffffff; --muted: #c6c6c6;
     --line: rgba(255, 255, 255, .10); --line-strong: #525252; --control: rgba(255, 255, 255, .10); --control-hover: rgba(255, 255, 255, .16);
-    --accent: #f1f1f1; --accent-hover: #ffffff; --on-accent: #111111; --accent-text: #5aa9fa; --accent-soft: #303030; --on-accent-soft: #f1f1f1;
-    --primary-hover: #33aaff; --focus: #f1f1f1; --knob: #262626;
+    --accent: #f1f1f1; --accent-hover: #ffffff; --on-accent: #111111; --accent-text: #5aa9fa; --accent-soft: #24384d; --on-accent-soft: #f1f1f1;
+    --primary-hover: #0b7bd6; --focus: #f1f1f1; --knob: #262626;
     --lamp: #f0a63a; --lamp-soft: rgba(240, 166, 58, .18); --danger: #ffaea7; --danger-soft: #5b2b28; --ok: #90ca90; --ok-soft: #1f4a2a;
-    --warn-soft: #453a1c; --on-warn-soft: #eec448; --film: #121212;
+    --warn-soft: #453a1c; --on-warn-soft: #eec448; --film: #121212; --text-mix: #ffffff; --text-keep: 40%;
     color-scheme: dark;
   }
 }
@@ -86,12 +96,12 @@ button:active:not(:disabled) { scale: .98; }
 button:disabled { opacity: .45; cursor: not-allowed; }
 button.primary { background: var(--primary); border-color: transparent; color: var(--on-primary); font-weight: 700; }
 button.primary:hover:not(:disabled) { background: var(--primary-hover); border-color: transparent; color: var(--on-primary); }
-button.big { width: 100%; font-size: 14px; min-height: 40px; }
+button.big { font-size: 14px; min-height: var(--h-large); padding-inline: 20px; }
 button.quiet { border-color: transparent; background: transparent; }
 button.quiet:hover:not(:disabled) { background: var(--control-hover); border-color: transparent; }
-button.chip { border-radius: 999px; min-height: 24px; padding: 1px 10px; font-size: 12px; }
+button.chip { border-radius: 999px; min-height: var(--h-small); padding: 1px 10px; font-size: 12px; }
 button.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
-input[type="number"], select {
+input[type="number"], input[type="search"], select {
   width: 100%; min-height: var(--h-control); background: var(--surface-2); border: 1px solid var(--line-strong);
   border-radius: var(--radius-s); padding: 3px 8px; font-size: 13px;
 }
@@ -116,7 +126,7 @@ label.check.top { align-items: flex-start; }
 .msg.err { color: var(--danger); }
 .msg.warn { color: var(--on-warn-soft); background: var(--warn-soft); padding: 4px 8px; border-radius: var(--radius-s); }
 .seg { display: flex; gap: 2px; padding: 2px; border-radius: var(--radius-s); background: var(--control); }
-.seg button { flex: 1; min-width: 0; min-height: 26px; border: none; border-radius: calc(var(--radius-s) - 2px); padding: 2px 8px; font-size: 12px; background: transparent; color: var(--muted); white-space: nowrap; }
+.seg button { flex: 1; min-width: 0; min-height: var(--h-small); border: none; border-radius: calc(var(--radius-s) - 2px); padding: 2px 8px; font-size: 12px; background: transparent; color: var(--muted); white-space: nowrap; }
 .seg button:hover:not(:disabled) { background: var(--control); color: var(--ink); }
 .seg button[aria-pressed="true"], .seg button[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 details > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: 12px; font-weight: 700; color: var(--muted); }
@@ -127,50 +137,16 @@ details[open] > summary::before { transform: rotate(90deg); }
 /* ===== APP SHELL ===== */
 .topbar { flex: none; height: var(--topbar-h); display: flex; align-items: center; gap: 6px; padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)); background: var(--surface); border-bottom: 1px solid var(--line); }
 .topbar h1 { font-size: 16px; margin: 0 14px 0 4px; font-weight: 600; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-.topbar .tagline { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.pills { display: flex; gap: 12px; margin-left: auto; flex-wrap: nowrap; }
-.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; font-weight: 500; }
-.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--disabled-ink, #919191); flex: none; }
-.pill[data-state="ok"]::before { background: var(--ok); }
-.pill[data-state="warn"]::before { background: var(--lamp); }
-.pill[data-state="down"]::before { background: var(--danger); }
-.layout { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 1px; background: var(--line); }
 .col-input { background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
 .side-scroll { flex: 1 1 auto; overflow-y: auto; min-height: 0; }
-.psec { border-bottom: 1px solid var(--line); }
-.psec-title { margin: 0; min-height: 40px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--ink); background: var(--head); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
-.psec-title .no { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.psec-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .psec.locked .psec-body { opacity: .5; pointer-events: none; }
-.psec-title { cursor: pointer; user-select: none; }
-.psec-title::after { content: "▾"; margin-left: auto; font-size: 11px; color: var(--muted); }
-.psec-title:hover { color: var(--ink); }
-.psec.closed .psec-title::after { content: "▸"; }
-.psec.closed .psec-title { border-bottom: 0; }
-.psec.closed .psec-body { display: none; }
 .prop { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; align-items: center; }
 .prop-label { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .row > .grow { flex: 1 1 auto; }
-.side-foot { flex: none; padding: 8px 10px max(8px, env(safe-area-inset-bottom, 0px)); background: var(--head); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
 .col-output { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
 .panel { background: var(--surface); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-.panel-head { flex: none; display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 3px 6px 3px 12px; background: var(--head); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.panel-head h2 { margin: 0; font-size: 12px; font-weight: 600; color: var(--ink); }
 .head-tools { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.work { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, var(--split, 50%)) minmax(0, 1fr); gap: 1px; background: var(--line); }
-@media (max-width: 1180px) { .work { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } }
-@media (max-width: 860px) {
-  html, body { height: auto; }
-  body { overflow: visible; }
-  .layout { grid-template-columns: 1fr; grid-template-rows: none; }
-  .side-scroll { overflow: visible; }
-  .work { grid-template-rows: none; }
-  .table-scroll { max-height: 70vh; }
-  .viewer-stage-wrap { min-height: 60vh; }
-  .pills, .topbar .tagline { display: none; }
-}
-
 /* ===== RESIZERS ===== */
 .col-input { position: relative; }
 .side-resizer, .split-resizer { position: absolute; top: 0; bottom: 0; right: -4px; width: 8px; z-index: 20; cursor: col-resize; touch-action: none; }
@@ -179,19 +155,17 @@ details[open] > summary::before { transform: rotate(90deg); }
 .result-panel { position: relative; }
 body.resizing { cursor: col-resize; }
 body.resizing canvas, body.resizing .page-stage { pointer-events: none; }
-@media (max-width: 1180px) { .split-resizer { display: none; } }
-@media (max-width: 860px) { .side-resizer { display: none; } }
 
 /* ===== CHIP LISTS ===== */
-.sub-title { margin: 4px 0 0; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+.sub-title { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
 .chip-list { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip-list:empty { display: none; }
 .chip-list button.chip { gap: 5px; }
-.chip-count { font-family: var(--font-num); font-size: 10px; opacity: .75; }
+.chip-count { font-family: var(--font-num); font-size: 12px; opacity: .75; }
 .size-box { border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface-2); max-height: 240px; overflow: auto; }
 .size-table { width: 100%; min-width: 0; font-size: 12px; border-collapse: collapse; }
-.size-table th { position: sticky; top: 0; z-index: 1; padding: 3px 8px; font-size: 10px; background: var(--head); }
-.size-table th button { min-height: 20px; padding: 0 6px; font-size: 10px; }
+.size-table th { position: sticky; top: 0; z-index: 1; padding: 3px 8px; font-size: 12px; background: var(--head); }
+.size-table th button { min-height: var(--h-small); padding: 0 6px; font-size: 12px; }
 .size-table td { padding: 3px 8px; vertical-align: middle; border-bottom: 1px solid var(--line); }
 .size-table tbody tr:last-child td { border-bottom: 0; }
 .size-table tbody tr { cursor: pointer; }
@@ -206,7 +180,7 @@ body.resizing canvas, body.resizing .page-stage { pointer-events: none; }
 .size-table td.share { width: 45%; }
 .size-table .bar { display: inline-block; vertical-align: middle; height: 7px; border-radius: 3px; background: var(--accent); max-width: calc(100% - 46px); }
 .size-table tr.off .bar { background: var(--line-strong); }
-.size-table .pct { display: inline-block; margin-left: 6px; font-family: var(--font-num); font-size: 10px; color: var(--muted); vertical-align: middle; }
+.size-table .pct { display: inline-block; margin-left: 6px; font-family: var(--font-num); font-size: 12px; color: var(--muted); vertical-align: middle; }
 .swatch { width: 11px; height: 11px; border-radius: 2px; border: 1px solid var(--line-strong); flex: none; }
 .swatch.unknown { background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 4px); }
 .chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
@@ -214,11 +188,11 @@ body.resizing canvas, body.resizing .page-stage { pointer-events: none; }
 .chip-dot[data-state="down"] { background: var(--danger); }
 .font-presets button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
 .setup-list { margin: 4px 0 0; padding-left: 16px; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
-code { background: var(--surface-2); border: 1px solid var(--line); padding: 0 4px; border-radius: 3px; font-size: 11px; }
+code { background: var(--surface-2); border: 1px solid var(--line); padding: 0 4px; border-radius: 3px; font-size: 12px; }
 .msg.err { color: var(--danger); }
-select.row-font { width: auto; max-width: 9.5em; min-height: 24px; padding: 1px 4px; font-size: 11px; }
+select.row-font { width: auto; max-width: 9.5em; min-height: var(--h-small); padding: 1px 4px; font-size: 12px; }
 td.c-font { white-space: nowrap; }
-.ai-tag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 3px; padding: 0 6px; white-space: nowrap; }
+.ai-tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 3px; padding: 0 6px; white-space: nowrap; }
 .ai-tag.ok { background: var(--ok-soft); color: var(--ok); }
 .ai-tag.warn { background: var(--warn-soft); color: var(--on-warn-soft); }
 .ai-tag.err { background: var(--danger-soft); color: var(--danger); }
@@ -226,34 +200,27 @@ td.c-font { white-space: nowrap; }
 .viewer-ai[data-verdict="adopt"] { color: var(--ok); }
 .viewer-ai[data-verdict="reject"], .viewer-ai[data-verdict="error"] { color: var(--danger); }
 .viewer-ai[data-verdict="unsure"] { color: var(--on-warn-soft); background: var(--warn-soft); }
-.page-chips button.ai-diff::after { content: "AI"; font-size: 9px; font-weight: 700; margin-left: 3px; color: var(--danger); }
-.page-chips button.ai-diff[aria-current="true"]::after { color: inherit; }
 
 /* ===== EXCLUDE / MENU ===== */
-.page-chips button.exclude { border-color: var(--hit-exclude-c); color: var(--hit-exclude-c); border-style: dotted; }
-.page-chips button.exclude[aria-current="true"] { background: var(--hit-exclude-c); border-color: var(--hit-exclude-c); color: #fff; text-decoration: none; }
 .state.excluded { background: var(--hit-exclude-c); color: #fff; }
-td.c-excluded { font-family: var(--font-num); }
-.hit-menu { position: absolute; z-index: 5; width: 264px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-l); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+.hit-menu { position: absolute; z-index: 5; width: 320px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-l); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); padding: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 12px; }
+.hit-menu > * { grid-column: 1 / -1; }
+.hit-menu button:is([data-action$="adopt"], [data-action$="hold"], [data-action$="exclude"]) { grid-column: auto; justify-content: center; padding-inline: 2px; white-space: nowrap; font-size: 12px; }
 .hit-menu-head { font-weight: 700; font-size: 13px; }
-.hit-menu-style { font-family: var(--font-num); font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
-.hit-menu-reason { font-size: 11px; color: var(--on-warn-soft); background: var(--warn-soft); border-radius: 3px; padding: 1px 6px; }
-.hit-menu-sep { font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 8px; letter-spacing: .04em; }
-.hit-menu button { justify-content: flex-start; min-height: 28px; padding-inline: 10px; }
+.hit-menu-style { font-family: var(--font-num); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.hit-menu-reason { font-size: 12px; color: var(--on-warn-soft); background: var(--warn-soft); border-radius: 3px; padding: 1px 6px; }
+.hit-menu-sep { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 8px; letter-spacing: .04em; }
+.hit-menu button { justify-content: flex-start; min-height: var(--h-small); padding-inline: 10px; }
 .hit-menu button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
 .viewer-rules { flex: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 5px 10px; border-bottom: 1px solid var(--line); background: var(--surface); }
-.rule-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; border: 1px dotted var(--line-strong); border-radius: 999px; padding: 0 2px 0 8px; color: var(--muted); }
-.rule-chip button { min-height: 20px; padding: 0 6px; font-size: 11px; color: var(--accent-text); }
-#viewer-state { min-width: 220px; }
+.rule-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; border: 1px dotted var(--line-strong); border-radius: 999px; padding: 0 2px 0 8px; color: var(--muted); }
+.rule-chip button { min-height: var(--h-small); padding: 0 6px; font-size: 12px; color: var(--accent-text); }
 /* ===== STATE / VERIFY ===== */
 .state-box { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--accent-text); background: var(--accent-soft); color: var(--on-accent-soft); border-radius: var(--radius-s); padding: 8px; }
 .state-box .msg { color: inherit; }
 .state-box .msg.warn { color: var(--on-warn-soft); }
 .viewer-verify { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 5px 10px; border-bottom: 1px solid var(--line); background: var(--warn-soft); color: var(--on-warn-soft); font-size: 12px; }
-.page-chips button.pending { border-color: var(--hit-pending-c); color: var(--hit-pending-c); border-width: 2px; }
-.page-chips button.pending[aria-current="true"] { background: var(--hit-pending-c); color: #fff; }
-.page-chips button.nohit::after { content: " 該当なし"; font-size: 9px; }
-.hit-menu-list { font-size: 11px; color: var(--muted); }
+.hit-menu-list { font-size: 12px; color: var(--muted); }
 .hit-menu-list.diff { color: var(--on-warn-soft); background: var(--warn-soft); border-radius: 3px; padding: 1px 6px; font-weight: 700; }
 
 
@@ -272,7 +239,7 @@ textarea:focus { border-color: var(--accent-text); outline: none; box-shadow: 0 
 .guide-head h2 { margin: 0; font-size: 17px; flex: 1; }
 .guide-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px 1fr; }
 .guide-nav { display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; border-right: 1px solid var(--line); background: var(--surface-2); overflow-y: auto; }
-.guide-nav button { justify-content: flex-start; text-align: left; border: 0; background: transparent; min-height: 32px; padding: 4px 10px; font-size: 13px; border-radius: var(--radius); }
+.guide-nav button { justify-content: flex-start; text-align: left; border: 0; background: transparent; min-height: 32px; padding: 4px 10px; font-size: 13px; border-radius: var(--radius-s); }
 .guide-nav button:hover { background: var(--accent-soft); }
 .guide-nav button[aria-current="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .guide-content { overflow-y: auto; padding: 8px 32px 40px; font-size: 14px; line-height: 1.8; scroll-behavior: smooth; }
@@ -284,7 +251,7 @@ textarea:focus { border-color: var(--accent-text); outline: none; box-shadow: 0 
 .guide-content li { margin: 3px 0; }
 .guide-content code { font-size: 12px; padding: 1px 5px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line); }
 .guide-content .lead { font-size: 15px; }
-.guide-content .tip { margin: 10px 0; padding: 8px 12px; border-radius: var(--radius); background: var(--accent-soft); color: var(--on-accent-soft); font-size: 13px; }
+.guide-content .tip { margin: 10px 0; padding: 8px 12px; border-radius: var(--radius-s); background: var(--accent-soft); color: var(--on-accent-soft); font-size: 13px; }
 .guide-content .tip::before { content: "ヒント　"; font-weight: 700; }
 .guide-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 10px 0; }
 .guide-card { border: 1px solid var(--line); border-radius: var(--radius-l); padding: 10px 14px; background: var(--surface-2); font-size: 13px; }
@@ -306,7 +273,7 @@ textarea:focus { border-color: var(--accent-text); outline: none; box-shadow: 0 
 .guide-map { display: grid; grid-template-columns: 1fr 2.4fr; gap: 6px; margin: 10px 0; font-size: 12px; }
 .guide-map b { display: block; font-size: 13px; }
 .guide-map span { display: block; color: var(--muted); }
-.map-left, .map-top, .map-mid > div { border: 2px solid var(--accent); border-radius: var(--radius); padding: 8px 10px; background: var(--accent-soft); }
+.map-left, .map-top, .map-mid > div { border: 2px solid var(--accent); border-radius: var(--radius-s); padding: 8px 10px; background: var(--accent-soft); }
 .map-right { display: grid; grid-template-rows: auto 1fr; gap: 6px; }
 .map-mid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; min-height: 90px; }
 @media (max-width: 760px) {
@@ -317,16 +284,16 @@ textarea:focus { border-color: var(--accent-text); outline: none; box-shadow: 0 
 }
 
 /* ===== PENDING / TERM DIALOG ===== */
-.pending-box { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--hit-pending-c); border-radius: var(--radius); background: color-mix(in srgb, var(--hit-pending-c) 7%, transparent); }
+.pending-box { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--hit-pending-c); border-radius: var(--radius-s); background: color-mix(in srgb, var(--hit-pending-c) 7%, transparent); }
 .pending-groups { display: flex; flex-direction: column; gap: 4px; }
 .pend-row { display: grid; grid-template-columns: 1fr auto; gap: 3px 6px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); }
 .pend-row:first-child { border-top: 0; }
 .pend-row.all .pend-label { font-weight: 700; }
 .pend-label { font-size: 12px; min-width: 0; overflow-wrap: anywhere; }
-.pend-count { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.pend-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .pend-row .seg { grid-column: 1 / -1; }
-.pend-row .seg button { flex: 1; min-height: 24px; font-size: 11px; }
-.term-edit { min-height: 22px; font-size: 11px; padding: 0 8px; }
+.pend-row .seg button { flex: 1; min-height: var(--h-small); font-size: 12px; }
+.term-edit { min-height: var(--h-small); font-size: 12px; padding: 0 8px; }
 #term-dialog { border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--surface); color: var(--ink); padding: 18px 20px; width: min(440px, calc(100vw - 32px)); }
 #term-dialog::backdrop { background: rgba(0, 0, 0, .5); }
 #term-dialog form { display: flex; flex-direction: column; gap: 8px; margin: 0; }
@@ -336,23 +303,11 @@ textarea:focus { border-color: var(--accent-text); outline: none; box-shadow: 0 
 #term-note.error { color: var(--danger); }
 
 /* ===== VIEWER NAV / DROP ===== */
-.viewer-nav { flex: none; display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; background: var(--surface); }
-.viewer-nav .goto { display: flex; align-items: center; gap: 4px; margin: 0; }
-.viewer-nav .goto label { font-size: 12px; color: var(--muted); }
-.viewer-nav .goto input { width: 72px; }
-.viewer-nav #viewer-pick { margin-left: auto; }
-.viewer-nav .state-seg button { min-width: 64px; font-weight: 700; }
-.viewer-nav .aim-nav button { min-width: 0; }
-.nav-break { flex-basis: 100%; height: 0; }
-.nav-break:has(+ .aim-label[hidden]) { display: none; }
-.viewer-nav .aim-label { white-space: normal; overflow: visible; }
-.aim-label { font-size: 11px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius-s); padding: 2px 8px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.viewer-nav .state-seg button[data-state="adopt"][aria-pressed="true"] { background: var(--hit-adopt-c); border-color: var(--hit-adopt-c); color: #fff; }
-.viewer-nav .state-seg button[data-state="hold"][aria-pressed="true"] { background: var(--hit-hold-c); border-color: var(--hit-hold-c); color: #fff; }
-.viewer-nav .state-seg button[data-state="exclude"][aria-pressed="true"] { background: var(--hit-exclude-c); border-color: var(--hit-exclude-c); color: #fff; }
-.viewer-nav .state-seg button[data-state="pending"][aria-pressed="true"] { background: var(--hit-pending-c); border-color: var(--hit-pending-c); color: #fff; }
-.viewer-nav .key-mode button { font-size: 11px; min-height: 26px; }
-kbd.key-hint { display: inline-block; margin-left: 5px; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font: 600 9px/1.5 var(--mono, monospace); opacity: .7; vertical-align: 1px; }
+.state-seg button[data-state="adopt"][aria-pressed="true"] { background: var(--hit-adopt-c); border-color: var(--hit-adopt-c); color: #fff; }
+.state-seg button[data-state="hold"][aria-pressed="true"] { background: var(--hit-hold-c); border-color: var(--hit-hold-c); color: #fff; }
+.state-seg button[data-state="exclude"][aria-pressed="true"] { background: var(--hit-exclude-c); border-color: var(--hit-exclude-c); color: #fff; }
+.state-seg button[data-state="pending"][aria-pressed="true"] { background: var(--hit-pending-c); border-color: var(--hit-pending-c); color: #fff; }
+kbd.key-hint { display: inline-block; margin-left: 5px; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font: 600 12px/1.4 var(--mono, monospace); opacity: .7; vertical-align: 1px; }
 kbd.key-hint:empty { display: none; }
 .key-dialog { border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--surface); color: var(--ink); padding: 18px 20px; width: min(680px, calc(100vw - 32px)); }
 .key-dialog::backdrop { background: rgba(0, 0, 0, .5); }
@@ -362,21 +317,18 @@ kbd.key-hint:empty { display: none; }
 .confirm-dialog h2 { font-size: 15px; margin: 0 0 8px; }
 .confirm-body p { margin: 0 0 6px; font-size: 13px; line-height: 1.6; }
 .confirm-dialog .dialog-actions { margin-top: 12px; }
-.stale-bar { flex: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; background: var(--warn-bg, #fff4d6); color: var(--ink); border-bottom: 1px solid var(--line-strong); font-size: 12px; }
+.stale-bar { flex: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; background: var(--warn-soft); color: var(--on-warn-soft); border-bottom: 1px solid var(--line-strong); font-size: 12px; }
 .stale-bar p { margin: 0; flex: 1 1 260px; }
 .key-dialog label.check { margin-top: 4px; }
 .key-scope { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 4px; }
-.key-scope .seg button { min-height: 28px; padding: 3px 6px; }
+.key-scope .seg button { min-height: var(--h-small); padding: 3px 6px; }
 .key-scope .sub-title + .seg { margin-top: 0; }
 .key-scope .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .key-table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; margin: 8px 0; font-size: 13px; }
 .key-table th { text-align: left; font-weight: 400; padding: 4px 6px; background: transparent; color: var(--ink); position: static; letter-spacing: 0; font-size: 13px; }
 .key-table td { padding: 3px; width: 140px; }
-.key-slot { width: 100%; min-height: 28px; font-family: var(--mono, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.key-slot { width: 100%; min-height: var(--h-small); font-family: var(--mono, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .key-slot.recording { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.viewer-nav #viewer-pick[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.viewer-nav .note { flex-basis: 100%; }
-.viewer-nav .note:empty { display: none; }
 .viewer-spread.picking .page-stage { cursor: crosshair; touch-action: none; }
 .viewer-spread.picking .hit { pointer-events: none; }
 .pick-rect { position: absolute; z-index: 4; border: 2px solid var(--hit-adopt-c); background: color-mix(in srgb, var(--hit-adopt-c) 14%, transparent); pointer-events: none; }
@@ -387,47 +339,18 @@ kbd.key-hint:empty { display: none; }
 
 /* ===== DETACH ===== */
 .side-head { flex: none; }
-.detach-btn { min-height: 22px; padding: 0 8px; font-size: 11px; }
 .detach-placeholder { background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px 6px; text-align: center; min-width: 0; }
 .detach-placeholder p { margin: 0; font-size: 12px; color: var(--muted); }
 .detached-body { height: 100%; }
 .detached-body > .detached-panel { flex: 1 1 auto; min-height: 0; height: 100%; }
 .detached-panel .side-resizer, .detached-panel .split-resizer { display: none; }
 .detached-panel .fold-btn { display: none; }
-.folded > :not(.panel-head) { display: none !important; }
-.folded > .panel-head { flex-direction: column; flex-wrap: nowrap; height: 100%; padding: 8px 2px; gap: 10px; align-items: center; justify-content: flex-start; border-bottom: 0; cursor: pointer; }
-.folded > .panel-head * { display: none; }
-.folded > .panel-head h2 { display: none; }
-.folded > .panel-head :has(> .fold-btn) { display: flex; }
-.folded > .panel-head .fold-btn { display: inline-flex; writing-mode: vertical-rl; padding: 8px 0; min-height: 0; width: 22px; border: 1px solid var(--line-strong); }
 
 /* ===== STATUS ===== */
-.status-panel { flex: none; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; background: var(--surface); border-bottom: 1px solid var(--line); }
-.status-head { display: flex; align-items: center; gap: 10px; min-height: 28px; flex-wrap: wrap; }
-.filmstrip { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.filmstrip li { position: relative; display: inline-flex; align-items: baseline; gap: 5px; font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: var(--radius-xs); background: var(--control); color: var(--muted); border: 1px solid transparent; }
-.filmstrip li + li { margin-left: 12px; }
-.filmstrip li + li::before { content: "›"; position: absolute; left: -11px; top: 50%; transform: translateY(-55%); color: var(--muted); font-weight: 400; }
-.filmstrip li .no { font-family: var(--font-num); }
-.filmstrip li[data-state="active"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.filmstrip li[data-state="done"] { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
-.overall { display: flex; align-items: center; gap: 8px; flex: 1 1 320px; min-width: 200px; }
-.activity-cancel { min-height: 22px; padding: 0 10px; font-size: 11px; color: var(--danger); border-color: var(--danger); background: transparent; flex: none; }
-.activity-cancel:hover:not(:disabled) { background: var(--danger-soft); border-color: var(--danger); }
-.activity-label { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 50%; }
-.activity-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
-#activity[data-state="busy"] .activity-dot { background: var(--lamp); animation: pulse 1s ease-in-out infinite; }
-#activity[data-state="idle"] .activity-label { color: var(--muted); font-weight: 500; }
-#activity[data-state="idle"] .progress { opacity: .35; }
 @keyframes pulse { 50% { opacity: .3; } }
 .progress.indeterminate > div { width: 30% !important; animation: slide 1.1s ease-in-out infinite; }
 @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 @media (prefers-reduced-motion: reduce) { #activity[data-state="busy"] .activity-dot, .progress.indeterminate > div { animation: none; } }
-.progress { flex: 1; height: 6px; background: var(--control); border-radius: 999px; overflow: hidden; }
-.progress > div { height: 100%; width: 0; background: var(--primary); transition: width .3s; }
-.overall-pct { font-size: 11px; font-weight: 700; color: var(--ink); min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
-#status { margin: 0; font-size: 12px; min-height: 1.5em; color: var(--muted); white-space: pre-wrap; }
-#status.err { color: var(--danger); }
 
 /* ===== DROPZONE ===== */
 .dropzone { display: grid; place-items: center; min-height: 84px; border: 1px dashed var(--line-strong); border-radius: var(--radius-s); cursor: pointer; text-align: center; padding: 8px; position: relative; background: var(--surface-2); transition: border-color .12s, background-color .12s; }
@@ -457,29 +380,26 @@ kbd.key-hint:empty { display: none; }
 
 /* ===== FONT LIST ===== */
 .font-presets { display: flex; gap: 4px; flex-wrap: wrap; }
-.font-presets button { min-height: 24px; padding: 1px 8px; font-size: 11px; }
+.font-presets button { min-height: var(--h-small); padding: 1px 8px; font-size: 12px; }
 .font-list { border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface-2); max-height: 260px; overflow: auto; }
 .font-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 8px; border-bottom: 1px solid var(--line); cursor: pointer; }
 .font-row:last-child { border-bottom: 0; }
 .font-row .sample { font-size: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.font-row .name { font-size: 11px; font-family: var(--font-num); color: var(--muted); overflow-wrap: anywhere; }
-.font-row .count { font-size: 11px; font-family: var(--font-num); color: var(--muted); white-space: nowrap; }
-.tag { display: inline-block; font-size: 10px; font-weight: 700; border-radius: 3px; padding: 0 5px; margin-left: 4px; background: var(--accent-soft); color: var(--on-accent-soft); font-family: var(--font); }
+.font-row .name { font-size: 12px; font-family: var(--font-num); color: var(--muted); overflow-wrap: anywhere; }
+.font-row .count { font-size: 12px; font-family: var(--font-num); color: var(--muted); white-space: nowrap; }
+.tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 3px; padding: 0 5px; margin-left: 4px; background: var(--accent-soft); color: var(--on-accent-soft); font-family: var(--font); }
 .tag.bold { background: var(--ink); color: var(--surface); }
 .tag.body { background: var(--warn-soft); color: var(--on-warn-soft); }
 .tag.weight { background: transparent; color: var(--muted); border: 1px solid var(--line-strong); font-family: var(--font-num); font-weight: 500; }
 
 /* ===== RESULT TABLE ===== */
-.table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; background: var(--surface-2); }
-table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 12px; }
-th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { position: sticky; top: 0; z-index: 1; background: var(--head); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .result-table th { cursor: pointer; user-select: none; }
 .result-table th:hover { color: var(--ink); background: var(--accent-soft); }
 .result-table th { padding-right: 36px; overflow: hidden; text-overflow: ellipsis; }
-.result-table th::after { content: "◀"; position: absolute; top: 50%; right: 9px; transform: translateY(-50%); width: 20px; height: 20px; display: grid; place-items: center; border-radius: var(--radius-xs); background: var(--control); color: var(--muted); font-size: 10px; line-height: 1; }
+.result-table th::after { content: "◀"; position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 20px; height: 20px; display: grid; place-items: center; border-radius: var(--radius-xs); background: var(--control); color: var(--muted); font-size: 12px; line-height: 1; }
 .result-table th:hover::after { background: var(--control-hover); color: var(--ink); }
-.result-table th::before { content: ""; position: absolute; top: 0; right: 0; bottom: 3px; width: 36px; background: inherit; }
+.result-table th::before { content: ""; position: absolute; top: 0; right: 0; bottom: 3px; width: 28px; background: inherit; }
 .result-table th, .result-table td { border-right: 1px solid var(--line-strong); }
 .result-table th:last-child, .result-table td:last-child { border-right: none; }
 .result-table th.h-adopt { box-shadow: inset 0 -3px 0 var(--hit-adopt-c); }
@@ -543,30 +463,22 @@ td.c-yomi { white-space: nowrap; }
 .out-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) 3.2em auto auto; align-items: center; gap: 6px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; }
 .out-list li.off { opacity: .55; }
 .out-list .out-col { font-family: var(--font-num); color: var(--muted); text-align: right; }
-.out-list button { min-height: 22px; padding: 0 6px; font-size: 11px; }
-td.c-yomi .yomi-cand { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
-td.c-yomi button { font-size: 10px; padding: 0 6px; min-height: 18px; }
-.cell-editor .ex-label { display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: var(--muted); }
-.cell-editor .ex-label input { font-size: 12px; min-height: 24px; }
-.term-ex { display: block; margin-top: 2px; font-size: 10px; font-weight: 400; color: var(--muted); }
+.out-list button { min-height: var(--h-small); padding: 0 6px; font-size: 12px; }
+td.c-yomi .yomi-cand { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+td.c-yomi button { font-size: 12px; padding: 0 6px; min-height: var(--h-small); }
+.cell-editor .ex-label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
+.cell-editor .ex-label input { font-size: 12px; min-height: var(--h-small); }
+.term-ex { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
 .term-ex.term-sw { color: var(--accent-text); }
-.cell-editor .ex-label select { font-size: 12px; min-height: 24px; width: 100%; }
+.cell-editor .ex-label select { font-size: 12px; min-height: var(--h-small); width: 100%; }
 .result-table td.edited { box-shadow: inset 3px 0 0 var(--hit-pending-c); background: color-mix(in srgb, var(--hit-pending-c) 9%, transparent); }
-.result-table td.edited::before { content: "手"; display: inline-block; margin-right: 4px; padding: 0 3px; border-radius: 2px; background: var(--hit-pending-c); color: #fff; font-size: 9px; font-weight: 700; line-height: 1.5; vertical-align: 1px; }
+.result-table td.edited::before { content: "手"; display: inline-block; margin-right: 4px; padding: 0 3px; border-radius: 2px; background: var(--hit-pending-c); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.5; vertical-align: 1px; }
 .cell-editor { display: flex; flex-direction: column; gap: 4px; min-width: 14em; }
 .cell-editor textarea { width: 100%; min-height: 2.4em; font: inherit; resize: vertical; }
 .cell-editor .row-btns { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
-.cell-editor .row-btns button { min-height: 22px; font-size: 11px; padding: 0 8px; }
-.cell-editor .row-btns span { font-size: 10px; color: var(--muted); }
+.cell-editor .row-btns button { min-height: var(--h-small); font-size: 12px; padding: 0 8px; }
+.cell-editor .row-btns span { font-size: 12px; color: var(--muted); }
 .result-table tr.search-hit td.c-term { background: color-mix(in srgb, var(--lamp) 28%, transparent); }
-.term-search { display: flex; align-items: center; gap: 4px; }
-#result-panel > .panel-head .fold-btn { margin-left: auto; }
-.filter-bar { flex: none; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
-.filter-label { font-size: 11px; font-weight: 700; color: var(--muted); }
-.filter-chips { display: flex; gap: 4px; flex-wrap: wrap; }
-.filter-bar input[type="search"] { width: 170px; min-height: 26px; margin-left: 14px; }
-.filter-bar select { width: auto; min-height: 26px; font-size: 12px; padding: 1px 6px; }
-.filter-count { font-size: 11px; color: var(--muted); }
 .result-table th { position: sticky; }
 .col-grip { position: absolute; top: 0; right: 0; width: 7px; height: 100%; cursor: col-resize; z-index: 2; touch-action: none; }
 .col-grip::after { content: ""; position: absolute; top: 4px; bottom: 4px; right: 2px; width: 2px; border-radius: 1px; background: transparent; }
@@ -575,42 +487,26 @@ td.c-yomi button { font-size: 10px; padding: 0 6px; min-height: 18px; }
 .result-table.fixed td.c-term, .result-table.fixed td.c-pending { white-space: normal; }
 .result-table.fixed .cell-editor { min-width: 0; }
 .result-table.fixed select.row-font { width: 100%; min-width: 0; }
-.term-search input { width: 150px; min-height: 26px; }
-.term-search .count { font-size: 11px; color: var(--muted); min-width: 3em; }
 tbody tr { cursor: pointer; }
 tbody tr:hover td { background: var(--control-hover); }
-tbody tr[aria-selected="true"] td { background: var(--accent-soft); }
 tbody tr.sample { cursor: default; }
 td.c-row { font-family: var(--font-num); color: var(--muted); width: 3em; }
 td.c-term { font-weight: 700; white-space: nowrap; }
 td.c-pages, td.c-held { font-family: var(--font-num); font-variant-numeric: tabular-nums; min-width: 7em; }
-td.c-pages { color: var(--hit-adopt-c); font-weight: 600; }
-td.c-held { color: var(--hit-hold-c); font-weight: 600; }
-td.c-excluded { color: var(--hit-exclude-c); font-weight: 600; }
 td.c-pending .ai-tag.warn { background: var(--hit-pending-c); color: #fff; }
 td.c-note { white-space: pre-wrap; min-width: 16em; }
-td.c-exnote { white-space: pre-wrap; min-width: 14em; color: var(--muted); font-size: 11px; }
+td.c-exnote { white-space: pre-wrap; min-width: 14em; color: var(--muted); font-size: 12px; }
 td.c-fixes { white-space: pre-wrap; min-width: 12em; color: var(--accent-text); }
 td.c-pending { white-space: nowrap; }
-.state { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 3px; padding: 0 6px; white-space: nowrap; }
+.state { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 3px; padding: 0 6px; white-space: nowrap; }
 .state.ok { background: var(--hit-adopt-c); color: #fff; }
 .state.review { background: var(--hit-hold-c); color: #fff; }
 .state.pending { background: var(--hit-pending-c); color: #fff; }
-.state.none { background: #7a7a7a; color: #fff; }
-.sample-badge { font-size: 10px; font-weight: 700; color: var(--danger); border: 1px solid var(--danger); border-radius: 3px; padding: 0 5px; letter-spacing: .06em; }
-.legend-notes { flex: none; margin: 0; padding: 6px 10px 8px 26px; font-size: 11px; color: var(--muted); background: var(--surface); border-top: 1px solid var(--line); }
+.state.none { background: #696969; color: #fff; }
+.sample-badge { font-size: 12px; font-weight: 700; color: var(--danger); border: 1px solid var(--danger); border-radius: 3px; padding: 0 5px; letter-spacing: .06em; }
 
 /* ===== VIEWER ===== */
-.viewer-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; background: var(--surface); }
-.viewer-term { font-weight: 700; font-size: 14px; }
-.viewer-term.none { font-weight: 400; font-size: 12px; color: var(--muted); }
 .viewer-pageinfo { font-family: var(--font-num); font-size: 12px; color: var(--muted); }
-.page-chips { flex: none; display: flex; gap: 4px; flex-wrap: wrap; padding: 6px 10px; border-bottom: 1px solid var(--line); max-height: 76px; overflow: auto; background: var(--surface); }
-.page-chips button { min-height: 22px; padding: 0 8px; font-size: 11px; font-family: var(--font-num); border-radius: 999px; }
-.page-chips button.adopt { border-color: var(--hit-adopt-c); color: var(--hit-adopt-c); }
-.page-chips button.hold { border-color: var(--hit-hold-c); color: var(--hit-hold-c); border-style: dashed; }
-.page-chips button.adopt[aria-current="true"] { background: var(--hit-adopt-c); color: #fff; }
-.page-chips button.hold[aria-current="true"] { background: var(--hit-hold-c); border-color: var(--hit-hold-c); color: #fff; border-style: solid; }
 .viewer-stage-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; justify-content: flex-start; align-items: flex-start; padding: 10px; background: var(--film); }
 .viewer-spread { display: flex; align-items: flex-start; gap: 2px; margin: auto; }
 .page-stage { position: relative; background: var(--paper); box-shadow: 0 2px 10px rgba(0, 0, 0, .35); flex: none; }
@@ -634,16 +530,7 @@ td.c-pending { white-space: nowrap; }
 @keyframes hit-pop { 0% { transform: scale(2.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes hit-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--hc) 75%, transparent); } 100% { box-shadow: 0 0 0 16px color-mix(in srgb, var(--hc) 0%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .hit.focus { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--hc) 45%, transparent); } }
-#viewer-zoom { min-width: 0; }
-#viewer-zoom button { flex: none; min-width: 30px; }
-#viewer-zoom-label { min-width: 48px !important; font-family: var(--font); font-variant-numeric: tabular-nums; line-height: 1; padding-top: 0; padding-bottom: 0; }
-.l-color { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
-.l-color input[type="color"] { width: 18px; height: 14px; padding: 0; border: 1px solid var(--line-strong); border-radius: 3px; background: none; cursor: pointer; }
-.l-color input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-.l-color input[type="color"]::-webkit-color-swatch { border: none; border-radius: 2px; }
 .viewer-foot { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-top: 1px solid var(--line); background: var(--head); flex-wrap: wrap; }
-.legend { display: flex; gap: 12px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
-.legend { align-items: center; }
 .empty-state { margin: auto; color: var(--film-ink, #d6d6d6); text-align: center; font-size: 13px; max-width: 32em; padding: 24px; }
 
 /* ===== AREA EDITOR ===== */
@@ -656,7 +543,7 @@ dialog#area-editor::backdrop { background: rgba(0, 0, 0, .55); }
 .ed-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 1px; background: var(--line); }
 @media (max-width: 760px) { .ed-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); } }
 .ed-side { background: var(--surface); padding: 10px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
-.ed-side .group-title { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .06em; margin: 0 0 4px; }
+.ed-side .group-title { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .06em; margin: 0 0 4px; }
 .ed-readout { border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface-2); padding: 8px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
 .ed-readout strong { font-family: var(--font-num); font-size: 20px; color: var(--danger); }
 .ed-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--film); }
@@ -669,7 +556,7 @@ dialog#area-editor::backdrop { background: rgba(0, 0, 0, .55); }
 .ed-stage.blank { background: transparent; box-shadow: none; outline: 1px dashed var(--line-strong); cursor: default; }
 .ed-spread { display: flex; align-items: flex-start; gap: 2px; }
 .ed-page { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.ed-page figcaption { font-size: 11px; color: #d6d6d6; font-family: var(--font-num); }
+.ed-page figcaption { font-size: 12px; color: #d6d6d6; font-family: var(--font-num); }
 .ed-readout .ro-title { color: var(--muted); }
 .ed-readout .ro-value { font-family: var(--font-num); font-weight: 700; color: var(--danger); }
 .spinner { display: block; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--line-strong); border-top-color: var(--accent-text); animation: spin .8s linear infinite; }
@@ -685,41 +572,293 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
 .box.nombre { border: 2px solid var(--danger); background: rgba(201, 37, 45, .12); }
 .box.area { border: 2px solid var(--primary); background: rgba(0, 150, 250, .08); }
 .box.dim { border-style: dashed; background: transparent; opacity: .8; }
-.box .box-label { position: absolute; top: -19px; left: -2px; font-size: 11px; font-weight: 700; color: #fff; padding: 0 5px; border-radius: 3px; white-space: nowrap; }
-.box.nombre .box-label { background: var(--danger); }
+.box .box-label { position: absolute; top: -19px; left: -2px; font-size: 12px; font-weight: 700; color: #fff; padding: 0 5px; border-radius: 3px; white-space: nowrap; }
+.box.label-right .box-label { left: auto; right: -2px; }
+.box.label-below .box-label { top: auto; bottom: -19px; }
+.box.label-inside .box-label { top: 0; }
+.box.nombre .box-label { background: #c9252d; }
 .box.area .box-label { background: var(--primary); }
 .ed-foot { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--head); border-top: 1px solid var(--line); flex-wrap: wrap; }
 .ed-foot .primary { margin-left: auto; min-width: 110px; }
 .page-nav { display: flex; align-items: center; gap: 4px; font-family: var(--font-num); font-size: 12px; }
 .page-nav input { width: 5.5em; }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
+
+/* ===== STEPS ===== */
+.topbar { height: var(--topbar-h); gap: 12px; }
+.topbar h1 { margin: 0 4px 0 0; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 2px; }
+.steps li { display: flex; align-items: center; }
+.steps li + li::before { content: "›"; color: var(--muted); padding: 0 2px; }
+.step { display: inline-flex; align-items: center; gap: 6px; min-height: var(--h-control); padding: 3px 10px; border-radius: var(--radius-s); background: transparent; color: var(--muted); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.step small { font-size: 12px; font-weight: 700; color: var(--ok); }
+.steps li[data-state="active"] .step, .steps li[data-state="active"] .step:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.steps li[data-state="active"] .step small { color: inherit; }
+#status { flex: 1 1 0; min-width: 0; margin: 0; font-size: 12px; line-height: 1.4; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#status.err { visibility: hidden; }
+.topbar button { flex: none; white-space: nowrap; }
+.split-btn { display: flex; flex: none; gap: 1px; }
+.split-btn > button:first-child { border-radius: var(--radius-s) 0 0 var(--radius-s); }
+.split-btn > button:nth-child(2) { border-radius: 0 var(--radius-s) var(--radius-s) 0; padding-inline: 8px; }
+.notice { flex: none; display: flex; align-items: center; gap: 12px; padding: 6px 12px; background: var(--danger-soft); color: var(--danger); border-bottom: 1px solid var(--line-strong); font-size: 13px; font-weight: 600; }
+.notice p { margin: 0; flex: 1; white-space: pre-wrap; }
+
+/* ===== POP MENU ===== */
+.pop-wrap { position: relative; flex: none; }
+.pop { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; min-width: 240px; max-height: calc(100vh - 160px); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-l); box-shadow: 0 8px 24px rgba(0, 0, 0, .28); }
+.pop-right { left: auto; right: 0; }
+.pop > button { justify-content: flex-start; }
+.cols-list { display: flex; flex-direction: column; gap: 8px; }
+.cols-list label.check { font-size: 13px; }
+
+/* ===== VIEWS ===== */
+.layout { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 1px; background: var(--line-strong); }
+.layout[data-view="review"] { grid-template-columns: var(--side-w) minmax(0, 1fr); }
+.layout:not([data-view="review"]) .col-output, .layout:not([data-view="review"]) .side-resizer, .layout:not([data-view="review"]) .fold-btn { display: none; }
+.layout[data-view="load"] [data-step]:not([data-step="load"]),
+.layout[data-view="setup"] [data-step]:not([data-step="setup"]),
+.layout[data-view="save"] [data-step]:not([data-step="save"]),
+.layout[data-view="review"] [data-step="load"], .layout[data-view="review"] [data-step="save"] { display: none !important; }
+.panel-head { flex: none; display: flex; align-items: center; gap: 8px; height: var(--bar-h); padding: 0 12px; background: var(--head); border-bottom: 1px solid var(--line-strong); }
+.panel-head h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.panel-head button { white-space: nowrap; flex: none; }
+.side-head .note { font-size: 13px; min-width: 0; }
+.side-head .note:empty { display: none; }
+.side-foot { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 12px; background: var(--head); border-top: 1px solid var(--line-strong); }
+#next-hint { margin: 0 auto 0 0; font-size: 14px; font-weight: 600; }
+.psec { border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--surface); }
+.psec-title { margin: 0; height: 44px; padding: 0 16px; font-size: 14px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; }
+.psec-title::after { content: "▲ たたむ"; margin-left: auto; padding: 0 10px; height: var(--h-small); display: inline-flex; align-items: center; border-radius: var(--radius-s); background: var(--control); font-size: 12px; font-weight: 600; color: var(--ink); }
+.psec-title:hover::after { background: var(--control-hover); }
+.psec.closed .psec-title::after { content: "▼ 開く"; }
+.psec.closed .psec-title { border-bottom: 0; }
+.psec.closed .psec-body { display: none; }
+.psec-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.pills { display: flex; gap: 6px; }
+.pill { display: inline-flex; gap: 4px; padding: 1px 8px; border-radius: 6px; background: var(--control); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pill[data-state="ok"] { background: var(--ok-soft); color: var(--ok); }
+.pill[data-state="warn"] { background: var(--warn-soft); color: var(--on-warn-soft); }
+.pill[data-state="down"] { background: var(--danger-soft); color: var(--danger); }
+.layout:not([data-view="review"]) .col-input { background: var(--bg); }
+.layout:not([data-view="review"]) .side-scroll { width: 100%; max-width: 1560px; margin: 0 auto; padding: 20px 24px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; align-content: start; align-items: start; }
+.layout[data-view="load"] .side-scroll { max-width: 1200px; }
+.layout[data-view="load"] .psec-col:not(:has([data-step="load"])),
+.layout[data-view="setup"] .psec-col:not(:has([data-step="setup"])),
+.layout[data-view="save"] .psec-col:not(:has([data-step="save"])),
+.layout[data-view="review"] .psec-col:not(:has([data-step="setup"], [data-step="review"])) { display: none; }
+.layout[data-view="load"] .dropzone:not(.loaded) { min-height: clamp(240px, 42vh, 380px); border-width: 2px; }
+.layout[data-view="load"] .dropzone:not(.loaded) .hint strong { font-size: 18px; margin-bottom: 6px; }
+.layout[data-view="load"] .dropzone:not(.loaded) .hint { font-size: 14px; }
+.layout[data-view="setup"] .font-list { max-height: 300px; }
+.psec-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.layout[data-view="review"] .side-scroll, .detached-panel .side-scroll { padding: 12px; }
+.layout[data-view="review"] .psec-col, .detached-panel .psec-col { margin-bottom: 12px; }
+.layout[data-view="review"] .psec-col:has(#sec-ai), .layout[data-view="review"] .psec-col:has(#sec-pending) { order: 0; }
+.layout[data-view="review"] #next-hint { display: none; }
+.layout[data-view="review"] .side-foot button { flex: 1; }
+
+/* ===== REVIEW ===== */
+.work { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, var(--split)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 1px; background: var(--line-strong); }
+.term-search { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px; }
+.term-search input { flex: 1; min-width: 0; }
+.term-search .count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.filter-bar { flex: none; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--line-strong); }
+.filter-chips { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.filter-chips button.chip { flex: none; padding-inline: 7px; }
+.filter-bar .pop-wrap > button { min-height: var(--h-small); font-size: 12px; }
+.filter-bar .pop-wrap > button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.filter-active { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 4px 12px; background: var(--accent-soft); color: var(--on-accent-soft); font-size: 13px; border-bottom: 1px solid var(--line); }
+.filter-active button { min-height: var(--h-small); }
+.table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; background: var(--surface); }
+:root:not([data-split]) .work:has(.result-table.proof) { --split: clamp(628px, 36%, 720px); }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 8px 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.result-table th, .result-table td { padding-left: 10px; }
+.result-table td:is(.c-pages, .c-held, .c-excluded) { font-family: inherit; font-variant-numeric: tabular-nums; }
+.result-table td.c-term { white-space: normal; min-width: 7em; padding-left: 12px; }
+.result-table th { height: 36px; padding-block: 0; padding-right: 30px; vertical-align: middle; font-size: 13px; border-bottom-color: var(--line-strong); }
+.result-table.hc-1 tr > :nth-child(1),
+.result-table.hc-2 tr > :nth-child(2),
+.result-table.hc-3 tr > :nth-child(3),
+.result-table.hc-4 tr > :nth-child(4),
+.result-table.hc-5 tr > :nth-child(5),
+.result-table.hc-6 tr > :nth-child(6),
+.result-table.hc-7 tr > :nth-child(7),
+.result-table.hc-8 tr > :nth-child(8),
+.result-table.hc-9 tr > :nth-child(9),
+.result-table.hc-10 tr > :nth-child(10),
+.result-table.hc-11 tr > :nth-child(11),
+.result-table.hc-12 tr > :nth-child(12),
+.result-table.hc-13 tr > :nth-child(13) { display: none; }
+.state { font-size: 12px; padding: 1px 8px; }
+tbody tr[aria-selected="true"] td { background: var(--accent-soft); }
+tbody tr[aria-selected="true"] td.c-term { box-shadow: inset 4px 0 0 var(--primary); }
+#result-body tr:focus-visible { outline: none; }
+#result-body tr:focus-visible td { box-shadow: inset 0 2px 0 var(--focus), inset 0 -2px 0 var(--focus); }
+td.c-pages { color: var(--hit-adopt-t); font-weight: 600; }
+td.c-held { color: var(--hit-hold-t); font-weight: 600; }
+td.c-excluded { color: var(--hit-exclude-t); font-weight: 600; }
+.result-table td.c-pages, .result-table td.c-held, .result-table td.c-excluded { min-width: 5.5em; }
+.term-detail { flex: none; max-height: 34%; overflow-y: auto; padding: 8px 12px 12px; background: var(--surface); border-top: 2px solid var(--line-strong); font-size: 13px; }
+.detail-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.detail-head h3 { margin: 0; font-size: 14px; flex: 1; min-width: 0; }
+.term-detail button { min-height: var(--h-small); font-size: 12px; flex: none; }
+.term-detail dl { margin: 0; display: grid; grid-template-columns: 96px minmax(0, 1fr); }
+.term-detail dt, .term-detail dd { margin: 0; padding: 5px 0; border-top: 1px solid var(--line); line-height: 1.5; }
+.term-detail dt { color: var(--muted); }
+.term-detail dd { display: flex; align-items: flex-start; gap: 8px; }
+.term-detail dd.edited .detail-value::before { content: "手修正"; margin-right: 6px; padding: 0 5px; border-radius: 4px; background: var(--hit-pending-c); color: #fff; font-size: 12px; font-weight: 700; }
+.detail-value { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.detail-value.none { color: var(--muted); }
+.cell-editor { flex: 1; scroll-margin: 48px 0 8px; }
+.viewer-term { font-size: 18px !important; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 3em; }
+.viewer-term.none { font-size: 13px !important; color: var(--muted); font-weight: 500; }
+.viewer-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.aim-slot { flex: 1 1 0; min-width: 0; display: flex; }
+.aim-label { font-size: 12px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-xs); padding: 3px 8px; }
+.aim-slot .aim-label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.state-seg button, .aim-nav button { font-size: 13px; min-height: var(--h-small); }
+.state-seg button { min-width: 72px; font-weight: 700; color: var(--ink); }
+.seg { flex: none; }
+.viewer-nav { flex: none; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--line-strong); }
+.viewer-nav > button { flex: none; padding-inline: 10px; }
+.nav-space { flex: 1 0 0; }
+.wide-tools:empty { display: none; }
+.tool-group { display: flex; align-items: center; gap: 8px; }
+.tool-group .row { flex-wrap: nowrap; }
+.tool-group button { white-space: nowrap; }
+.viewer-menu { width: 320px; }
+.viewer-menu .tool-group { flex-direction: column; align-items: stretch; }
+.viewer-menu .tool-group .row > button { flex: 1; padding-inline: 6px; }
+#menu-tools { display: flex; flex-direction: column; gap: 8px; }
+#menu-tools:empty { display: none; }
+.goto { display: flex; align-items: center; gap: 6px; margin: 0; white-space: nowrap; }
+.goto button { flex: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 13px; }
+.l-color { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.l-color input[type="color"] { width: 28px; height: 28px; padding: 2px; border: 1px solid var(--line-strong); border-radius: 6px; background: none; cursor: pointer; }
+.page-chips { flex: 0 1 auto; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.page-chips.more-right { mask-image: linear-gradient(to left, transparent, #000 28px); }
+.page-chips.more-left { mask-image: linear-gradient(to right, transparent, #000 28px); }
+.page-chips.more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+.page-chips button { --chip-c: var(--line-strong); --chip-t: var(--ink); flex: none; min-height: var(--h-control); padding: 0 9px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--chip-t); background: var(--surface); border: 2px solid var(--chip-c); border-radius: var(--radius-s); }
+.page-chips button.adopt { --chip-c: var(--hit-adopt-c); --chip-t: var(--hit-adopt-t); }
+.page-chips button.hold { border-style: dashed; --chip-c: var(--hit-hold-c); --chip-t: var(--hit-hold-t); }
+.page-chips button.exclude { border-style: dotted; --chip-c: var(--hit-exclude-c); --chip-t: var(--hit-exclude-t); }
+.page-chips button.pending { border-style: double; border-width: 4px; --chip-c: var(--hit-pending-c); --chip-t: var(--hit-pending-t); }
+.page-chips button:hover { background: var(--control-hover); }
+.page-chips button[aria-current="true"] { background: var(--chip-c); border-color: var(--chip-c); color: #fff; }
+.chip-count { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.viewer-nav.two-rows { height: auto; flex-wrap: wrap; padding-block: 6px; row-gap: 6px; }
+.viewer-nav.two-rows .page-chips[hidden] { display: flex; visibility: hidden; }
+.chip-row { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.chip-row > button { flex: none; padding-inline: 10px; }
+.viewer-nav.two-rows .chip-row { flex: 0 0 100%; order: 1; }
+.viewer-nav.two-rows .nav-space { display: none; }
+.viewer-nav.two-rows .wide-tools { flex: 1; }
+.detail-brief { flex: 2 1 0; min-width: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.term-detail.detail-folded { padding: 6px 12px; overflow: hidden; }
+.detail-folded .detail-head { margin: 0; }
+.detail-folded .detail-head h3 { flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.detail-folded [data-detail-fold] { margin-left: auto; }
+.busy-queue { order: 4; grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; }
+.busy-queue[hidden] { display: none; }
+.busy-queue p { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.6; }
+.busy-queue.waiting p { font-weight: 700; color: var(--ok); }
+.busy-queue button { flex: none; }
+.ed-suggest { margin: 0; padding: 8px 10px; font-size: 13px; line-height: 1.6; border-radius: var(--radius-s); background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.ed-suggest[hidden] { display: none; }
+@media (max-width: 1500px) {
+  .layout[data-view="review"]:has(> #settings-panel:not(.folded):not(:empty)) { grid-template-columns: 56px minmax(0, 1fr); }
+  .layout[data-view="review"] > #settings-panel:not(.folded) { width: var(--side-w); z-index: 24; box-shadow: 6px 0 20px rgba(0, 0, 0, .3); }
+}
+.page-chips button.ai-diff::after { content: "AI"; font-size: 12px; font-weight: 700; margin-left: 4px; }
+.page-chips button.nohit::after { content: "（該当なし）"; font-size: 12px; }
+.viewer-foot.plain { display: none; }
+#viewer-wrap.fit-width { overflow-y: scroll; }
+#viewer-zoom button { flex: none; min-width: 32px; }
+#viewer-zoom-label { min-width: 52px !important; }
+
+@media (min-width: 1501px) { :root:not([data-split]) .layout:not(:has(#settings-panel.folded)) .work:has(.result-table.proof) { --split: clamp(480px, 42%, 620px); } }
+#result-panel:has(td.c-term .cell-editor) #term-detail { display: none; }
+@container (max-width: 560px) { #viewer-bar .viewer-count { display: none; } #viewer-bar .state-seg button { min-width: 0; padding-inline: 8px; } #viewer-bar .aim-nav button { padding-inline: 6px; } #viewer-bar .viewer-term { font-size: 16px !important; } }
+.guide-map { grid-template-columns: minmax(0, 1fr); }
+#viewer-bar { container-type: inline-size; }
+@container (max-width: 800px) { #viewer-bar kbd { display: none; } }
+.layout[data-view="review"] .psec-title { height: auto; min-height: 44px; padding: 8px 12px; flex-wrap: wrap; gap: 6px; }
+.layout[data-view="review"] .psec-body { padding: 12px; }
+.psec-name, .psec-title::after { white-space: nowrap; }
+.layout[data-view="load"] .side-scroll { padding-top: clamp(20px, 7vh, 72px); }
+.psec-body > .row + input { margin-top: -4px; }
+.sub-title + .note { margin-top: -8px; }
+.note + .row { margin-top: 0; }
+
+/* ===== FOLD / DETACH ===== */
+.folded > :not(.panel-head) { display: none !important; }
+.folded > .panel-head { height: 100%; padding: 8px 4px; align-items: flex-start; justify-content: center; border-bottom: 0; cursor: pointer; }
+.folded > .panel-head > * { display: none; }
+.folded > .panel-head > .fold-btn, .folded > .panel-head > :has(> .fold-btn) { display: flex; }
+.folded > .panel-head :has(> .fold-btn) > :not(.fold-btn) { display: none; }
+.folded > .panel-head .fold-btn { width: 46px; min-height: 52px; padding: 4px 2px; white-space: pre; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.5; }
+.head-tools .detach-btn { min-height: var(--h-control); }
+
+/* ===== BUSY ===== */
+.busy-layer { display: none; }
+.busy-layer[data-mode="block"] { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(0, 0, 0, .4); animation: busy-in .15s ease-out .2s both; }
+.busy-layer[data-mode="inline"] { position: fixed; z-index: 40; right: 16px; bottom: 16px; display: block; animation: busy-in .15s ease-out .2s both; }
+@keyframes busy-in { from { opacity: 0; } to { opacity: 1; } }
+.overall { width: min(520px, calc(100vw - 48px)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 24px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-l); box-shadow: 0 12px 40px rgba(0, 0, 0, .35); }
+.busy-layer[data-mode="inline"] .overall { width: 380px; padding: 14px 16px; gap: 8px; }
+.activity-dot { display: none; }
+.activity-label { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.busy-layer[data-mode="inline"] .activity-label { font-size: 13px; }
+.overall-pct { order: 1; font-size: 20px; font-weight: 700; min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
+.busy-layer[data-mode="inline"] .overall-pct { font-size: 14px; }
+.progress { order: 2; grid-column: 1 / -1; height: 12px; background: var(--control-hover); border-radius: 999px; overflow: hidden; }
+.progress > div { height: 100%; width: 0; background: var(--primary); transition: width .3s; }
+.activity-cancel { order: 3; grid-column: 1 / -1; justify-self: end; }
+
+/* ===== OUTPUT NOTES ===== */
+.legend-notes { margin: 0; padding: 8px 0 0 18px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); }
+
+/* ===== SMALL SCREENS ===== */
+@media (max-width: 1100px) {
+  #status { display: none; }
+  .step { padding-inline: 6px; font-size: 13px; }
+  .layout:not([data-view="review"]) .side-scroll { grid-auto-flow: row; }
+  .work { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .split-resizer { display: none; }
+}
 </style>
 </head>
 <body>
 <header class="topbar">
   <h1>さくいん拾い</h1>
-  <span class="tagline" id="tagline"></span>
-  <div class="pills">
-    <span class="pill" id="pill-pdf">PDF</span>
-    <span class="pill" id="pill-nombre">ノンブル</span>
-    <span class="pill" id="pill-area">検索範囲</span>
-    <span class="pill" id="pill-font">フォント</span>
-    <span class="pill" id="pill-xlsx">Excel</span>
-    <span class="pill" id="pill-ai">AI</span>
+  <nav aria-label="作業の手順"><ol class="steps" id="filmstrip"></ol></nav>
+  <p id="status" role="status"></p>
+  <div class="split-btn pop-wrap">
+    <button class="primary" id="top-save" disabled>Excelで保存</button><button class="primary" id="top-save-more" data-pop="save-menu" aria-haspopup="true" aria-expanded="false" aria-label="ほかの保存方法">▾</button>
+    <div class="pop pop-right" id="save-menu" hidden>
+      <button id="top-save-pdf" disabled>枠付きPDFを保存</button>
+      <button id="top-save-json" disabled>作業状態をJSONで保存</button>
+      <button id="top-save-setup">保存の設定を開く</button>
+    </div>
   </div>
   <button class="guide-open" id="btn-guide" aria-haspopup="dialog">使い方</button>
 </header>
+<div class="notice" id="notice" role="alert" hidden><p id="notice-text"></p><button id="notice-close">閉じる</button></div>
 
-<div class="layout">
+<div class="layout" data-view="load">
   <aside class="col-input" id="settings-panel" aria-label="設定">
     <div class="side-resizer" id="side-resizer" role="separator" aria-orientation="vertical" tabindex="0" aria-label="設定パネルの幅（ドラッグで変更、ダブルクリックで元に戻す）" title="ドラッグで幅を変更（ダブルクリックで元の幅）"></div>
     <div class="panel-head side-head">
-      <h2>設定</h2>
-      <div class="head-tools"><button class="quiet detach-btn fold-btn" data-fold="settings-panel">折りたたむ</button><button class="quiet detach-btn" data-detach="settings-panel">別ウィンドウ</button></div>
+      <h2 id="view-title"></h2>
+      <p class="note" id="view-lead"></p>
+      <div class="head-tools"><button class="quiet detach-btn" data-detach="settings-panel">別ウィンドウ</button><button class="detach-btn fold-btn" data-fold="settings-panel">たたむ</button></div>
     </div>
     <div class="side-scroll">
-      <section class="psec">
-        <h2 class="psec-title"><span class="no">1</span>PDF</h2>
+      <div class="psec-col"><section class="psec" data-step="load">
+        <h2 class="psec-title"><span class="psec-name">PDF</span><span class="pills"><span class="pill" id="pill-pdf"><span class="pill-state"></span></span></span></h2>
         <div class="psec-body">
           <label class="dropzone" id="drop-pdf">
             <input type="file" id="file-pdf" accept="application/pdf,.pdf">
@@ -727,60 +866,9 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
           </label>
           <div id="diagnosis" hidden></div>
         </div>
-      </section>
-
-      <section class="psec locked" id="sec-area">
-        <h2 class="psec-title"><span class="no">2</span>ノンブル・検索範囲</h2>
-        <div class="psec-body">
-          <div class="row">
-            <button class="grow" id="btn-edit-nombre">ノンブルの位置を指定</button>
-            <button class="grow" id="btn-edit-area">検索範囲を指定</button>
-          </div>
-          <div class="area-summary" id="nombre-summary"></div>
-          <div class="area-summary" id="area-summary"></div>
-          <label class="check top"><input type="checkbox" id="opt-skip-missing" checked><span>指定した位置にノンブルが無いページは検索しない</span></label>
-          <label class="check top"><input type="checkbox" id="opt-serial"><span>ノンブルを使わず、PDFの通し番号で数える</span></label>
-          <div class="prop">
-            <label class="prop-label" for="opt-page-range">検索するページ</label>
-            <input type="text" id="opt-page-range" placeholder="例：1-238、巻末1-4（空欄＝すべて）" autocomplete="off">
-          </div>
-          <p class="note" id="page-range-note"></p>
-          <div class="prop" id="serial-box" hidden>
-            <span class="prop-label">1枚目の番号</span>
-            <input type="number" id="opt-first-page" value="1" step="1">
-          </div>
-        </div>
-      </section>
-
-      <section class="psec locked" id="sec-font">
-        <h2 class="psec-title"><span class="no">3</span>対象のフォント</h2>
-        <div class="psec-body">
-          <div class="font-presets" id="font-presets">
-            <button data-preset="all">すべて</button>
-            <button data-preset="nonbody" title="本文フォント（いちばん多い文字サイズで、いちばん多く使われているフォント）以外">本文以外</button>
-            <button data-preset="bodybold" title="太字のフォントのうち、本文と同じ文字サイズのものだけ（見出し・図の説明文などを除く）">本文中の太字</button>
-            <button data-preset="gothic-bold">ゴシック太字</button>
-            <button data-preset="bold">太字</button>
-            <button data-preset="gothic">ゴシック</button>
-            <button data-preset="mincho">明朝</button>
-          </div>
-          <div class="font-list" id="font-list"></div>
-          <p class="note" id="font-status"></p>
-          <p class="sub-title">文字サイズ</p>
-          <div class="size-box" id="size-list"></div>
-          <p class="sub-title">文字色</p>
-          <div class="row"><button id="btn-analyze-color" disabled>文字色を解析</button></div>
-          <p class="note" id="color-status"></p>
-          <div class="chip-list" id="color-list"></div>
-          <div id="global-rules-box" hidden>
-            <p class="sub-title">書式で対象外にしたもの（全用語）</p>
-            <div class="chip-list" id="global-rules"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="psec">
-        <h2 class="psec-title"><span class="no">4</span>索引用語のExcel</h2>
+      </section></div>
+      <div class="psec-col"><section class="psec" data-step="load">
+        <h2 class="psec-title"><span class="psec-name">索引用語のExcel</span><span class="pills"><span class="pill" id="pill-xlsx"><span class="pill-state"></span></span></span></h2>
         <div class="psec-body">
           <label class="dropzone" id="drop-xlsx">
             <input type="file" id="file-xlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
@@ -814,19 +902,45 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
               <p class="note" id="map-info"></p>
               <label class="check top"><input type="checkbox" id="opt-listbase"><span id="opt-listbase-label">リストを基準に突き合わせる（突合せ確認）</span></label>
               <p class="note" id="listbase-note"></p>
+              
+            </div>
+          </div>
+        </div>
+      </section></div>
+      <div class="psec-col"><section class="psec" data-step="review" id="sec-pending" hidden>
+        <h2 class="psec-title"><span class="psec-name">保留の振り分け</span></h2>
+        <div class="psec-body">
               <div class="pending-box" id="pending-box" hidden>
-                <span class="sub-title">保留の振り分け</span>
                 <p class="note" id="pending-note"></p>
                 <button id="btn-pending-filter">保留のある用語だけ表示</button>
                 <div class="pending-groups" id="pending-groups"></div>
               </div>
-            </div>
+        </div>
+      </section>
+      <section class="psec locked" data-step="setup" id="sec-area">
+        <h2 class="psec-title"><span class="psec-name">ノンブル・検索範囲</span><span class="pills"><span class="pill" id="pill-nombre">ノンブル<span class="pill-state"></span></span><span class="pill" id="pill-area">検索範囲<span class="pill-state"></span></span></span></h2>
+        <div class="psec-body">
+          <div class="row">
+            <button class="grow" id="btn-edit-nombre">ノンブルの位置を指定</button>
+            <button class="grow" id="btn-edit-area">検索範囲を指定</button>
+          </div>
+          <div class="area-summary" id="nombre-summary"></div>
+          <div class="area-summary" id="area-summary"></div>
+          <label class="check top"><input type="checkbox" id="opt-skip-missing" checked><span>指定した位置にノンブルが無いページは検索しない</span></label>
+          <label class="check top"><input type="checkbox" id="opt-serial"><span>ノンブルを使わず、PDFの通し番号で数える</span></label>
+          <div class="prop">
+            <label class="prop-label" for="opt-page-range">検索するページ</label>
+            <input type="text" id="opt-page-range" placeholder="例：1-238、巻末1-4（空欄＝すべて）" autocomplete="off">
+          </div>
+          <p class="note" id="page-range-note"></p>
+          <div class="prop" id="serial-box" hidden>
+            <span class="prop-label">1枚目の番号</span>
+            <input type="number" id="opt-first-page" value="1" step="1">
           </div>
         </div>
       </section>
-
-      <section class="psec">
-        <h2 class="psec-title"><span class="no">5</span>検索の設定</h2>
+      <section class="psec" data-step="setup">
+        <h2 class="psec-title"><span class="psec-name">検索の設定</span></h2>
         <div class="psec-body">
           <div>
             <p class="note" style="margin-bottom:4px">複合語（「奴隷」に対する「黒人奴隷」など）</p>
@@ -849,10 +963,35 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
           </div>
           <label class="check"><input type="checkbox" id="opt-range"><span>連続ページを 12-14 とまとめる</span></label>
         </div>
-      </section>
-
-      <section class="psec">
-        <h2 class="psec-title"><span class="no">6</span>AI校正（ローカルLLM）</h2>
+      </section></div>
+      <div class="psec-col"><section class="psec locked" data-step="setup" id="sec-font">
+        <h2 class="psec-title"><span class="psec-name">対象のフォント</span><span class="pills"><span class="pill" id="pill-font"><span class="pill-state"></span></span></span></h2>
+        <div class="psec-body">
+          <div class="font-presets" id="font-presets">
+            <button data-preset="all">すべて</button>
+            <button data-preset="nonbody" title="本文フォント（いちばん多い文字サイズで、いちばん多く使われているフォント）以外">本文以外</button>
+            <button data-preset="bodybold" title="太字のフォントのうち、本文と同じ文字サイズのものだけ（見出し・図の説明文などを除く）">本文中の太字</button>
+            <button data-preset="gothic-bold">ゴシック太字</button>
+            <button data-preset="bold">太字</button>
+            <button data-preset="gothic">ゴシック</button>
+            <button data-preset="mincho">明朝</button>
+          </div>
+          <div class="font-list" id="font-list"></div>
+          <p class="note" id="font-status"></p>
+          <p class="sub-title">文字サイズ</p>
+          <div class="size-box" id="size-list"></div>
+          <p class="sub-title">文字色</p>
+          <div class="row"><button id="btn-analyze-color" disabled>文字色を解析</button></div>
+          <p class="note" id="color-status"></p>
+          <div class="chip-list" id="color-list"></div>
+          <div id="global-rules-box" hidden>
+            <p class="sub-title">書式で対象外にしたもの（全用語）</p>
+            <div class="chip-list" id="global-rules"></div>
+          </div>
+        </div>
+      </section></div>
+      <div class="psec-col"><section id="sec-ai" class="psec" data-step="review">
+        <h2 class="psec-title"><span class="psec-name">AI校正（ローカルLLM）</span><span class="pills"><span class="pill" id="pill-ai"><span class="pill-state"></span></span></span></h2>
         <div class="psec-body">
           <div class="row"><button class="primary" id="llm-detect">自動で探す</button><span class="note">サーバーを起動してから押します</span></div>
           <div class="prop"><label class="prop-label" for="llm-url">サーバーURL</label><input type="text" id="llm-url" placeholder="http://localhost:1234/v1" autocomplete="off"></div>
@@ -882,25 +1021,21 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
             </ul>
           </details>
         </div>
-      </section>
-
-      <section class="psec">
-        <h2 class="psec-title"><span class="no">7</span>枠付きPDFの出力</h2>
+      </section></div>
+      <div class="psec-col"><section class="psec" data-step="save" id="sec-output">
+        <h2 class="psec-title"><span class="psec-name">Excelに出力する列</span></h2>
         <div class="psec-body">
-          <p class="note">拾った箇所に枠を付けたPDFを保存します。枠はPDFの注釈（四角形のコメント）として入るので、Acrobatなどで移動・削除でき、コメントの一覧に用語とページが表示されます。元のPDFは変更しません。</p>
-          <p class="sub-title">枠を付けるもの</p>
-          <label class="check"><input type="checkbox" id="opt-pdf-adopt" checked><span>確定</span></label>
-          <label class="check"><input type="checkbox" id="opt-pdf-hold" checked><span>申し送り</span></label>
-          <label class="check"><input type="checkbox" id="opt-pdf-exclude"><span>対象外</span></label>
-          <label class="check"><input type="checkbox" id="opt-pdf-pending"><span>保留</span></label>
-          <p class="note">枠の色は、目視確認の強調の色と同じです。申し送りは破線、対象外は点線、保留は一点鎖線になります。</p>
-          <p class="note" id="pdf-export-note"></p>
+          <p class="note" id="out-mode-note"></p>
+          <ol class="out-list" id="out-list"></ol>
+          <button id="btn-out-reset">アプリの表と同じ順に並べる</button>
+          <p class="note" id="out-info"></p>
+          <ul class="legend-notes" id="notes"></ul>
         </div>
-      </section>
-      <section class="psec" id="sec-yomi">
-        <h2 class="psec-title"><span class="no">8</span>読みと50音順</h2>
+      </section></div>
+      <div class="psec-col"><section class="psec" data-step="save" id="sec-yomi">
+        <h2 class="psec-title"><span class="psec-name">読みと50音順</span></h2>
         <div class="psec-body">
-          <p class="note">用語の読みを、読みリスト（1行に「語<code>TAB</code>読み」）から流し込みます。リストに同じ語があればその読みを使い、かなだけの用語はそのまま読みにします。どちらにも当たらない用語は「読み不明」になるので、結果の表の「読み仮名」の欄（用語の右隣）をダブルクリックして入力します。</p>
+          <p class="note">用語の読みを、読みリスト（1行に「語<code>TAB</code>読み」）から流し込みます。リストに同じ語があればその読みを使い、かなだけの用語はそのまま読みにします。どちらにも当たらない用語は「読み不明」になるので、「4 目視確認」の詳細欄の「読み仮名」で「編集」を押して入力します。</p>
           <div class="yomi-slot" data-slot="base">
             <p class="sub-title">基本の読みリスト</p>
             <p class="msg" id="yomi-info-base"></p>
@@ -938,39 +1073,32 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
           </div>
           <p class="note" id="sort-note"></p>
         </div>
-      </section>
-      <section class="psec" id="sec-output">
-        <h2 class="psec-title"><span class="no">9</span>Excelに出力する列</h2>
+      </section></div>
+      <div class="psec-col"><section class="psec" data-step="save">
+        <h2 class="psec-title"><span class="psec-name">枠付きPDFの出力</span></h2>
         <div class="psec-body">
-          <p class="note" id="out-mode-note"></p>
-          <ol class="out-list" id="out-list"></ol>
-          <button id="btn-out-reset">アプリの表と同じ順に並べる</button>
-          <p class="note" id="out-info"></p>
+          <p class="note">拾った箇所に枠を付けたPDFを保存します。枠はPDFの注釈（四角形のコメント）として入るので、Acrobatなどで移動・削除でき、コメントの一覧に用語とページが表示されます。元のPDFは変更しません。</p>
+          <p class="sub-title">枠を付けるもの</p>
+          <label class="check"><input type="checkbox" id="opt-pdf-adopt" checked><span>確定</span></label>
+          <label class="check"><input type="checkbox" id="opt-pdf-hold" checked><span>申し送り</span></label>
+          <label class="check"><input type="checkbox" id="opt-pdf-exclude"><span>対象外</span></label>
+          <label class="check"><input type="checkbox" id="opt-pdf-pending"><span>保留</span></label>
+          <p class="note">枠の色は、目視確認の強調の色と同じです。申し送りは破線、対象外は点線、保留は一点鎖線になります。</p>
+          <p class="note" id="pdf-export-note"></p>
         </div>
-      </section>
+      </section></div>
     </div>
     <div class="side-foot">
-      <button class="primary big" id="btn-run" disabled>検索して転記</button>
-      <button class="big" id="btn-save" disabled>結果をExcelで保存</button>
-      <button class="big" id="btn-save-pdf" disabled>枠付きPDFを保存</button>
-      <button id="btn-save-json" disabled>作業状態をJSONで保存</button>
+      <p id="next-hint"></p>
+      <button class="primary big" data-step="load" id="btn-next">次へ：検索の設定</button>
+      <button class="primary big" data-step="setup" id="btn-run" disabled>検索して転記</button>
+      <button class="big" data-step="save" id="btn-save-json" disabled>作業状態をJSONで保存</button>
+      <button class="big" data-step="save" id="btn-save-pdf" disabled>枠付きPDFを保存</button>
+      <button class="primary big" data-step="save" id="btn-save" disabled>結果をExcelで保存</button>
     </div>
   </aside>
 
   <main class="col-output">
-    <div class="status-panel">
-      <div class="status-head">
-        <ol class="filmstrip" id="filmstrip"></ol>
-        <div class="overall" id="activity" data-state="idle">
-          <span class="activity-dot" aria-hidden="true"></span>
-          <span class="activity-label" id="activity-label" role="status" aria-live="polite"></span>
-          <div class="progress"><div id="progress-bar"></div></div>
-          <span class="overall-pct" id="progress-pct"></span>
-          <button class="activity-cancel" id="activity-cancel" hidden>中止</button>
-        </div>
-      </div>
-      <p id="status" role="status"></p>
-    </div>
     <div class="work">
       <section class="panel result-panel" id="result-panel" aria-label="結果">
         <div class="split-resizer" id="split-resizer" role="separator" aria-orientation="vertical" tabindex="0" aria-label="結果と目視確認の境目（ドラッグで変更、ダブルクリックで元に戻す）" title="ドラッグで幅を変更（ダブルクリックで元の幅）"></div>
@@ -980,21 +1108,36 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
             <input type="search" id="term-search" placeholder="用語を検索" aria-label="結果の用語を検索してジャンプ" title="Enterで次の候補、Shift+Enterで前の候補へ移動します" autocomplete="off">
             <span class="count" id="term-search-count"></span>
           </div>
-          <button class="quiet detach-btn" id="btn-term-add" disabled>＋ 用語を追加</button>
-          <button class="quiet detach-btn fold-btn" data-fold="result-panel">折りたたむ</button>
-          <button class="quiet detach-btn" data-detach="result-panel">別ウィンドウ</button>
+          <button id="btn-term-add" disabled>＋ 用語を追加</button>
+          <div class="pop-wrap">
+            <button data-pop="cols-menu" aria-haspopup="true" aria-expanded="false">表示する列 ▾</button>
+            <div class="pop pop-right" id="cols-menu" hidden>
+              <div class="cols-list" id="cols-list"></div>
+              <button id="cols-reset">初期の列に戻す</button>
+              <button class="detach-btn" data-detach="result-panel">別ウィンドウ</button>
+            </div>
+          </div>
+          <button class="detach-btn fold-btn" data-fold="result-panel">たたむ</button>
+        </div>
+        <div class="filter-bar" id="filter-bar">
+          <div class="filter-chips" id="summary" role="group" aria-label="判定で絞り込む"></div>
+          <div class="pop-wrap">
+            <button data-pop="filter-menu" id="btn-filter" aria-haspopup="true" aria-expanded="false">絞り込み ▾</button>
+            <div class="pop pop-right" id="filter-menu" hidden>
+              <label class="prop-label" for="row-filter">この語を含む行だけ表示</label>
+              <input type="search" id="row-filter" placeholder="例：44" autocomplete="off">
+              <label class="prop-label" for="row-filter-col">探す列</label>
+              <select id="row-filter-col" aria-label="絞り込む列"></select>
+            </div>
+          </div>
+        </div>
+        <div class="filter-active" id="filter-active" hidden>
+          <span class="filter-count" id="row-filter-count"></span>
+          <button id="row-filter-clear" hidden>絞り込みを解除</button>
         </div>
         <div class="stale-bar" id="stale-bar" role="status" hidden>
           <p id="stale-note"></p>
           <button class="primary" id="btn-rerun">検索し直す</button>
-        </div>
-        <div class="filter-bar" id="filter-bar">
-          <span class="filter-label">判定</span>
-          <div class="filter-chips" id="summary"></div>
-          <input type="search" id="row-filter" placeholder="この語を含む行だけ表示" aria-label="語で絞り込む" autocomplete="off">
-          <select id="row-filter-col" aria-label="絞り込む列"></select>
-          <span class="filter-count" id="row-filter-count"></span>
-          <button class="quiet detach-btn" id="row-filter-clear" hidden>絞り込みを解除</button>
         </div>
         <div class="table-scroll">
           <table class="result-table" id="result-table">
@@ -1002,43 +1145,13 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
             <tbody id="result-body"></tbody>
           </table>
         </div>
-        <ul class="legend-notes" id="notes"></ul>
+        <div class="term-detail" id="term-detail" hidden></div>
       </section>
       <section class="panel" id="viewer-panel" aria-label="目視確認">
-        <div class="panel-head">
-          <h2>目視確認</h2>
-          <div class="head-tools legend" id="hit-colors" title="色の見本を押すと強調の色を変えられます">
-            <label class="l-color"><input type="color" id="hit-color-adopt" data-hit-color="adopt" aria-label="確定の強調色"><span>確定</span></label>
-            <label class="l-color"><input type="color" id="hit-color-hold" data-hit-color="hold" aria-label="申し送りの強調色"><span>申し送り</span></label>
-            <label class="l-color"><input type="color" id="hit-color-exclude" data-hit-color="exclude" aria-label="対象外の強調色"><span>対象外</span></label>
-            <label class="l-color"><input type="color" id="hit-color-pending" data-hit-color="pending" aria-label="保留の強調色"><span>保留</span></label>
-            <button class="quiet detach-btn" id="hit-colors-reset" title="初期の色に戻す">色を戻す</button>
-          </div>
-          <button class="quiet detach-btn fold-btn" data-fold="viewer-panel">折りたたむ</button>
-          <button class="quiet detach-btn" data-detach="viewer-panel">別ウィンドウ</button>
-        </div>
-        <div class="viewer-bar" id="viewer-bar" hidden>
-          <span class="viewer-term" id="viewer-term"></span>
-          <button class="quiet term-edit" id="viewer-term-edit" hidden>用語を直す</button>
-          <span class="viewer-pageinfo" id="viewer-pageinfo"></span>
-          <select id="viewer-font" class="row-font" aria-label="この用語を検索するフォント"></select>
-          <div class="head-tools">
-            <div class="seg" id="viewer-layout" role="group" aria-label="表示">
-              <button data-layout="single">単ページ</button>
-              <button data-layout="spread">見開き</button>
-            </div>
-            <div class="seg zoom" id="viewer-zoom" role="group" aria-label="拡大">
-              <button data-zoom="-1" aria-label="縮小">－</button>
-              <button data-zoom="0" id="viewer-zoom-label" title="全体を表示">全体</button>
-              <button data-zoom="1" aria-label="拡大">＋</button>
-            </div>
-            <button id="viewer-prev" data-key="prevHit" aria-label="前の該当ページ" title="前の該当ページ">◀</button>
-            <button id="viewer-next" data-key="nextHit" aria-label="次の該当ページ" title="次の該当ページ">▶</button>
-          </div>
-        </div>
-        <div class="viewer-nav" id="viewer-nav" hidden>
-          <button id="viewer-page-prev" data-key="prevPage" title="前のページ（PDFの順）">‹ 前のページ</button>
-          <button id="viewer-page-next" data-key="nextPage" title="次のページ（PDFの順）">次のページ ›</button>
+        <div class="panel-head viewer-bar" id="viewer-bar">
+          <h2 class="viewer-term" id="viewer-term"></h2>
+          <span class="viewer-count" id="viewer-count"></span>
+          <span class="aim-slot" id="aim-slot"><span class="aim-label" id="viewer-aim" hidden></span></span>
           <div class="seg state-seg" id="viewer-state" role="group" aria-label="このページの扱い" hidden>
             <button data-state="adopt" data-key="adopt">確定</button>
             <button data-state="hold" data-key="hold">申し送り</button>
@@ -1049,18 +1162,60 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
             <button id="viewer-aim-prev" data-key="prevOcc" title="前の語">‹ 前の語</button>
             <button id="viewer-aim-next" data-key="nextOcc" title="次の語">次の語 ›</button>
           </div>
-          <form class="goto" id="viewer-goto-form" autocomplete="off">
+          <button class="detach-btn fold-btn" data-fold="viewer-panel">たたむ</button>
+        </div>
+        <div class="viewer-nav" id="viewer-nav">
+          <div class="chip-row">
+          <button id="viewer-prev" data-key="prevHit" aria-label="前の該当ページ" title="前の該当ページ">◀</button>
+          <div class="page-chips" id="viewer-chips" hidden></div>
+          <button id="viewer-next" data-key="nextHit" aria-label="次の該当ページ" title="次の該当ページ">▶</button>
+          <span class="chip-count" id="chip-count"></span>
+          </div>
+          <span class="nav-space"></span>
+          <div class="wide-tools" id="wide-tools">
+            <div class="tool-group" id="viewer-tools">
+              <div class="row"><button id="viewer-page-prev" data-key="prevPage" title="前のページ（PDFの順）">‹ 前のページ</button><button id="viewer-page-next" data-key="nextPage" title="次のページ（PDFの順）">次のページ ›</button></div>
+              <div class="seg" id="viewer-layout" role="group" aria-label="表示">
+              <button data-layout="single">単ページ</button>
+              <button data-layout="spread">見開き</button>
+            </div>
+              <button id="viewer-pick" aria-pressed="false" title="ページ上の文字をドラッグで囲むと、選択中の用語の確定ページに追加します">文字をドラッグして追加</button>
+            </div>
+          </div>
+          <div class="seg zoom" id="viewer-zoom" role="group" aria-label="拡大">
+              <button data-zoom="-1" aria-label="縮小">－</button>
+              <button data-zoom="0" id="viewer-zoom-label" title="全体を表示">全体</button>
+              <button id="viewer-fit-width" aria-pressed="false" title="本文が読める大きさで、幅に合わせて表示">幅</button>
+              <button data-zoom="1" aria-label="拡大">＋</button>
+            </div>
+          <div class="pop-wrap">
+            <button data-pop="viewer-menu" aria-haspopup="true" aria-expanded="false">その他 ▾</button>
+            <div class="pop pop-right viewer-menu" id="viewer-menu" hidden>
+              <span class="viewer-pageinfo" id="viewer-pageinfo"></span>
+              <div id="menu-tools"></div>
+              <form class="goto" id="viewer-goto-form" autocomplete="off">
             <label for="viewer-goto">ページ</label>
             <input type="text" id="viewer-goto" inputmode="numeric" placeholder="例：88">
             <button type="submit">移動</button>
           </form>
-          <button id="viewer-pick" aria-pressed="false" title="ページ上の文字をドラッグで囲むと、選択中の用語の確定ページに追加します">文字をドラッグして追加</button>
-          <button id="viewer-keys" title="ショートカットキーと、キーで変える範囲を設定する">キー設定</button>
-          <span class="nav-break" aria-hidden="true"></span>
-          <span class="aim-label" id="viewer-aim" hidden></span>
-          <span class="note" id="viewer-goto-note"></span>
+              <span class="note" id="viewer-goto-note"></span>
+              <button class="term-edit" id="viewer-term-edit" hidden>用語を直す</button>
+              <label class="prop-label" for="viewer-font">この用語を検索するフォント</label>
+              <select id="viewer-font" class="row-font" aria-label="この用語を検索するフォント"></select>
+              <p class="sub-title">強調の色</p>
+              <div class="legend" id="hit-colors" title="色の見本を押すと強調の色を変えられます">
+            <label class="l-color"><input type="color" id="hit-color-adopt" data-hit-color="adopt" aria-label="確定の強調色"><span>確定</span></label>
+            <label class="l-color"><input type="color" id="hit-color-hold" data-hit-color="hold" aria-label="申し送りの強調色"><span>申し送り</span></label>
+            <label class="l-color"><input type="color" id="hit-color-exclude" data-hit-color="exclude" aria-label="対象外の強調色"><span>対象外</span></label>
+            <label class="l-color"><input type="color" id="hit-color-pending" data-hit-color="pending" aria-label="保留の強調色"><span>保留</span></label>
+            <button class="quiet detach-btn" id="hit-colors-reset" title="初期の色に戻す">色を戻す</button>
+          </div>
+              <button id="viewer-keys" title="ショートカットキーと、キーで変える範囲を設定する">キー設定</button>
+              <button id="btn-open-ai">AI校正を開く</button>
+              <button class="detach-btn" data-detach="viewer-panel">別ウィンドウ</button>
+            </div>
+          </div>
         </div>
-        <div class="page-chips" id="viewer-chips" hidden></div>
         <p class="viewer-ai" id="viewer-ai" hidden></p>
         <div class="viewer-rules" id="viewer-rules" hidden></div>
         <div class="viewer-verify" id="viewer-pending" hidden></div>
@@ -1075,6 +1230,20 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
       </section>
     </div>
   </main>
+</div>
+<div class="busy-layer" id="busy-layer">
+  <div class="overall" id="activity" data-state="idle">
+          <span class="activity-dot" aria-hidden="true"></span>
+          <span class="activity-label" id="activity-label" role="status" aria-live="polite"></span>
+          <div class="progress"><div id="progress-bar"></div></div>
+          <span class="overall-pct" id="progress-pct"></span>
+          <button class="activity-cancel" id="activity-cancel" hidden>中止</button>
+          <div class="busy-queue" id="busy-queue" hidden>
+            <p id="queue-note" role="status" aria-live="polite"></p>
+            <button id="queue-pick">Excelを選ぶ</button>
+            <button id="queue-clear" hidden>取り消す</button>
+          </div>
+        </div>
 </div>
 
 <dialog id="guide" aria-labelledby="guide-title">
@@ -1113,39 +1282,41 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
       <section id="g-screen">
         <h3>画面の見方</h3>
         <div class="guide-map">
-          <div class="map-left"><b>左：設定</b><span>1〜7の番号順に上から設定します</span><span>下に「検索して転記」「保存」のボタン</span></div>
           <div class="map-right">
-            <div class="map-top"><b>上：進み具合</b><span>いまの処理と進み具合。右端の「中止」で止められます</span></div>
+            <div class="map-top"><b>上：手順</b><span>1 読み込み → 2 検索の設定 → 3 検索 → 4 目視確認 → 5 保存。押すとその画面へ移ります。終わった手順には「済」が付きます</span></div>
             <div class="map-mid">
-              <div><b>結果</b><span>用語ごとのページと判定の一覧</span></div>
+              <div><b>結果</b><span>用語ごとのページと判定の一覧。下に、選んだ用語の詳細</span></div>
               <div><b>目視確認</b><span>PDFのページと、拾った箇所の強調</span></div>
             </div>
           </div>
         </div>
         <ul>
+          <li>画面の下に「次にすること」と、次へ進むボタンが出ます。いつでも上の手順を押して前の画面へ戻れます。</li>
+          <li>「4 目視確認」の左端の「設定」を開くと、結果を見ながらフォントや検索の設定を変えられます。「保留の振り分け」と「AI校正」もここにあります。</li>
+          <li>読み仮名・対象フォント・備考・対象外の理由・訂正箇所は、表の下の詳細欄に出ます。表の列として並べたいときは「表示する列」で選びます。詳細欄は「▼ たたむ」で1行にできます。</li>
+          <li>ページ番号での移動・用語を直す・強調の色・キー設定・AI校正・別ウィンドウは、目視確認の「その他」にあります。画面の幅が狭いときは、単ページ／見開きなどのボタンも「その他」に入ります。</li>
           <li>パネルの境目をドラッグすると、幅を変えられます。</li>
-          <li>「別ウィンドウ」を押すと、そのパネルを別のウィンドウに切り離せます。画面が2枚あるときに便利です。</li>
+          <li>「別ウィンドウ」（設定の見出し、結果の「表示する列」、目視確認の「その他」）を押すと、そのパネルを別のウィンドウに切り離せます。画面が2枚あるときに便利です。</li>
           <li>結果の上の「用語を検索」に語を入れると、その用語までジャンプしてPDFを開きます。Enterで次の候補へ移ります。ひらがなで読みを入れても探せます。</li>
           <li>結果の表の列の見出しをクリックすると、その列だけを細く折りたためます。もう一度クリックすると元に戻ります。見出しの右端をドラッグすると列の幅を変えられます（右端をダブルクリックで元の幅）。</li>
-          <li>表のすぐ上の「判定」（確定・要確認など）や「この語を含む行だけ表示」の欄で、表示する行を絞り込めます。語で絞り込むときは探す列も選べます。</li>
-          <li>各パネルの「折りたたむ」で、そのパネルを細い帯にして隠せます。帯の「開く」で元に戻ります。</li>
-          <li>結果の表のセルをダブルクリックすると、その場で書き換えられます（用語・確定ページ・申し送り・対象外・備考・対象外の理由・訂正箇所）。書き換えたセルには「手」の印が付き、Excelでは薄いオレンジで塗られます。用語のセルでは、その用語だけの「検索ワード」（用語とは別の語で検索する。例：用語「あいうえお」を「かきくけこ」で検索）、「検索除外ワード」（その語に当たる箇所を検索から外す。例：「インド」の除外ワードに「インド洋」）、「対象フォント」も指定できます。</li>
-          <li>右上の丸いマーク（PDF・ノンブル・Excelなど）が緑になれば、その準備ができています。</li>
+          <li>表のすぐ上の「確定」「要確認」などや、「絞り込み」の「この語を含む行だけ表示」で、表示する行を絞り込めます。語で絞り込むときは探す列も選べます。</li>
+          <li>各パネルの見出しの右端の「たたむ」で、そのパネルを細い帯にして隠せます。帯を押すと元に戻ります。</li>
+          <li>結果の表のセルをダブルクリックすると、その場で書き換えられます（用語・確定ページ・申し送り・対象外・備考・対象外の理由・訂正箇所）。詳細欄の「編集」でも書き換えられます。書き換えたセルには「手」の印が付き、Excelでは薄いオレンジで塗られます。用語のセルでは、その用語だけの「検索ワード」（用語とは別の語で検索する。例：用語「あいうえお」を「かきくけこ」で検索）、「検索除外ワード」（その語に当たる箇所を検索から外す。例：「インド」の除外ワードに「インド洋」）、「対象フォント」も指定できます。</li>
         </ul>
       </section>
 
       <section id="g-flow">
         <h3>基本の流れ（新しくリストを作る）</h3>
         <ol class="guide-steps">
-          <li><span class="step-no">1</span><div><b>PDFを読み込む</b><p>PDFを画面のどこかにドロップします（「1 PDF」をクリックして選んでもかまいません）。文字を読み取れるPDFかを判定し、予想される抽出精度を表示します。精度が「低」のときは、PDFを書き出し直してください。</p><p class="tip">PDFとExcelは、いっしょにドロップしても読み込めます。</p></div></li>
-          <li><span class="step-no">2</span><div><b>ノンブル（ページ番号）の位置を指定する</b><p>「2 ノンブル・検索範囲」の「ノンブルの位置を指定」を押します。見開きでページが表示されるので、ノンブルの数字をドラッグで囲みます。画面を開いたときは「左ページ」が選ばれています。左右でノンブルの位置が違う本は、「左ページ」「右ページ」でそれぞれ囲みます。左右で同じ位置の本は、「共通」に切り替えてから囲みます。</p><p class="tip">Excelに書き込むページ番号は、ここで囲んだ数字です。ノンブルがないページ（扉など）は検索から外れます。</p></div></li>
-          <li><span class="step-no">3</span><div><b>検索する範囲とページを決める</b><p>柱（ページ上の章名など）を拾わないように、「検索範囲を指定」で本文の部分だけを囲みます。「検索するページ」には本文のページ（例：<code>1-250</code>）を入れ、索引のページを外します。</p></div></li>
-          <li><span class="step-no">4</span><div><b>対象のフォントを選ぶ（必要なとき）</b><p>「太字の語だけを索引に拾う」本なら、「3 対象のフォント」で「本文中の太字」などを押します。PDFにあるフォント・文字サイズ・色ごとに、拾うかどうかを選べます。</p><p class="tip">検索した後に変えても、検索し直さずに結果へすぐ反映されます。PDFを見ながら調整できます。</p></div></li>
-          <li><span class="step-no">5</span><div><b>Excelを読み込み、列を確かめる</b><p>用語のExcelを読み込み、「4 索引用語のExcel」で列を確認します。初期値は次のとおりです。</p>
+          <li><span class="step-no">1</span><div><b>PDFを読み込む</b><p>PDFを画面のどこかにドロップします（「1 読み込み」の「PDF」の枠をクリックして選んでもかまいません）。文字を読み取れるPDFかを判定し、予想される抽出精度を表示します。精度が「低」のときは、PDFを書き出し直してください。</p><p class="tip">PDFとExcelは、いっしょにドロップしても読み込めます。いっしょにドロップし忘れたときは、PDFの読み込み中にExcelをドロップすると順番待ちになり、続けて読み込みます。</p></div></li>
+          <li><span class="step-no">2</span><div><b>Excelを読み込み、列を確かめる</b><p>用語のExcelを読み込み、「索引用語のExcel」で列を確認します。初期値は次のとおりです。</p>
             <table class="guide-table"><tr><th>B</th><td>用語</td><th>C</th><td>確定ページ</td><th>D</th><td>申し送りページ</td><th>E</th><td>備考</td></tr><tr><th>F</th><td>対象外ページ</td><th>G</th><td>保留</td><th>H</th><td>訂正箇所</td><th>I</th><td>対象外の理由</td></tr></table></div></li>
-          <li><span class="step-no">6</span><div><b>「検索して転記」を押す</b><p>左下の青いボタンです。結果の表に、用語ごとのページが並びます。判定が「要確認」の用語は、申し送りがあるので目視で確かめてください。</p></div></li>
+          <li><span class="step-no">3</span><div><b>ノンブル（ページ番号）の位置を指定する</b><p>「2 検索の設定」へ進み、「ノンブルの位置を指定」を押します。見開きのページに、番号の並びから見つけた位置の候補が枠で出ます。数字が枠に入っていれば「完了」を押します。候補が出ないときや違うときは、ノンブルの数字をドラッグで囲みます。画面を開いたときは「左ページ」が選ばれています。左右でノンブルの位置が違う本は、「左ページ」「右ページ」でそれぞれ囲みます。左右で同じ位置の本は、「共通」に切り替えてから囲みます。</p><p class="tip">Excelに書き込むページ番号は、ここで囲んだ数字です。ノンブルがないページ（扉など）は検索から外れます。</p></div></li>
+          <li><span class="step-no">4</span><div><b>検索する範囲とページを決める</b><p>柱（ページ上の章名など）を拾わないように、「検索範囲を指定」で本文の部分だけを囲みます。「検索するページ」には本文のページ（例：<code>1-250</code>）を入れ、索引のページを外します。</p></div></li>
+          <li><span class="step-no">5</span><div><b>対象のフォントを選ぶ（必要なとき）</b><p>「太字の語だけを索引に拾う」本なら、「対象のフォント」で「本文中の太字」などを押します。PDFにあるフォント・文字サイズ・色ごとに、拾うかどうかを選べます。</p><p class="tip">検索した後に変えても、検索し直さずに結果へすぐ反映されます。PDFを見ながら調整できます。</p></div></li>
+          <li><span class="step-no">6</span><div><b>「検索して転記」を押す</b><p>右下の青いボタンです。「4 目視確認」に移り、用語ごとのページが並びます。最初の「要確認」の用語が開きます。判定が「要確認」の用語は、申し送りがあるので目視で確かめてください。</p></div></li>
           <li><span class="step-no">7</span><div><b>目視で確かめる</b><p>結果の用語をクリックすると、右にPDFのページが出て、拾った箇所が強調されます。詳しくは「目視確認のしかた」をご覧ください。</p></div></li>
-          <li><span class="step-no">8</span><div><b>保存する</b><p>「結果をExcelで保存」を押すと、<code>元のファイル名_さくいん.xlsx</code> を保存します。作業の設定も一緒に保存されるので、後日このファイルから続きを始められます。</p></div></li>
+          <li><span class="step-no">8</span><div><b>保存する</b><p>右上の「Excelで保存」を押すと（「5 保存」の「結果をExcelで保存」も同じです）、<code>元のファイル名_さくいん.xlsx</code> を保存します。作業の設定も一緒に保存されるので、後日このファイルから続きを始められます。</p></div></li>
         </ol>
       </section>
 
@@ -1153,10 +1324,10 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
         <h3>目視確認のしかた</h3>
         <div class="guide-cards">
           <div class="guide-card"><strong>強調箇所をクリック</strong><p>メニューが開き、このページを確定・申し送り・対象外にできます。同じ書式（フォント・サイズ・色）の箇所をまとめて対象外にすることもできます。</p></div>
-          <div class="guide-card"><strong>ページを移動する</strong><p>上の「ページ」にノンブルを入れてEnterで、好きなページを開けます。「#12」のように入れると、PDFの12枚目を開きます。「◀ ▶」は、その用語が見つかったページだけをたどります。</p></div>
+          <div class="guide-card"><strong>ページを移動する</strong><p>「その他」の「ページ」にノンブルを入れてEnterで、好きなページを開けます。「#12」のように入れると、PDFの12枚目を開きます。「◀ ▶」は、その用語が見つかったページだけをたどります。間に並ぶページ番号の枠は、確定が実線、申し送りが破線、対象外が点線、保留が二重線です。番号にマウスを重ねると、扱いが文字で出ます。</p></div>
           <div class="guide-card"><strong>拾われなかったページを足す</strong><p>そのページを開き、「文字をドラッグして追加」を押してから、本文の該当する文字をドラッグで囲みます。選んでいる用語の確定ページに入ります。</p></div>
           <div class="guide-card"><strong>キーボードで操作する</strong><p>PageDown・→で次の該当ページ、PageUp・←で前の該当ページ、Shiftを押しながらだとPDFの順に1ページずつ移動します。↓↑で次・前の用語です。ページを開くと、そのページの判定のもとになっている語の右上に矢印が付きます（矢印の色はその語の判定の色）。1・2・3で確定・申し送り・対象外を決めます。変える範囲（この語だけ／このページのこの書式／このページ／この書式（全ページ））と、Enterで移る単位（書式ごと／1語ずつ）は「キー設定」で選べます（初期設定は「このページのこの書式を」と「書式ごと」）。Enterで次の語へ、Shift+EnterまたはBackspaceで前の語へ移ります（「前の語」「次の語」ボタンでも移れます）。ページ内の語を終えると、Enterで次の該当ページへ、最後の語では次の用語へ進みます（結果表も自動でスクロールします）。「◀」「▶」も、最初・最後のページでは前・次の用語へ移ります。4は保留（ページ単位）です。キーは「キー設定」で自分用に変えられます。ボタンの横にキーを表示することもできます。</p></div>
-          <div class="guide-card"><strong>見やすくする</strong><p>「単ページ／見開き」で表示を切り替えられます。「＋」で拡大し、「全体」で元に戻します。強調の色は、パネル上部の色見本を押すと変えられます。</p></div>
+          <div class="guide-card"><strong>見やすくする</strong><p>「単ページ／見開き」で表示を切り替えられます。「幅」は本文が読める大きさ、「全体」は1ページ全体の表示です。「＋」で拡大します。強調の色は、「その他」の色見本を押すと変えられます。</p></div>
         </div>
       </section>
 
@@ -1169,7 +1340,7 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
           <tr><td><span class="g-tag exclude">対象外</span></td><td>見つかったが索引に載せないページ（書式・範囲外・手動で外したもの）。理由はI列に分けて書きます</td><td>緑</td><td>F（対象外ページ）</td></tr>
           <tr><td><span class="g-tag pending">保留</span></td><td>リストと検索結果が食い違っていて、まだ振り分けていないページ（既存のリストを確かめるときだけ）</td><td>オレンジ</td><td>G（保留）</td></tr>
         </table>
-        <p>「黒人奴隷」の中の「奴隷」のように、長い語の一部として見つかったものは、初期設定では申し送りになります。「5 検索の設定」で「ページに含める」を選ぶと、確定に含めます。</p>
+        <p>「黒人奴隷」の中の「奴隷」のように、長い語の一部として見つかったものは、初期設定では申し送りになります。「2 検索の設定」で「ページに含める」を選ぶと、確定に含めます。</p>
         <p class="tip">備考はそのままお客さんに提出できる書き方（「要確認」など）で書き込みます。</p>
       </section>
 
@@ -1179,7 +1350,7 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
         <ol class="guide-steps">
           <li><span class="step-no">1</span><div><b>PDFとリストを読み込む</b><p>リストの確定・申し送り・対象外の列にページが書かれていると、「リストを基準に突き合わせる」が自動でオンになります。</p></div></li>
           <li><span class="step-no">2</span><div><b>ノンブルを指定して「検索して転記」</b><p>リストと検索結果に過不足があったページが「保留」になります。結果の表では判定が「保留あり」になります。</p></div></li>
-          <li><span class="step-no">3</span><div><b>保留を振り分ける</b><p>左の「保留の振り分け」には、保留の理由と書式ごとのまとまりが並びます。まとまりごとに「確定・申し送り・対象外」を押すと、一括で振り分けます。1ページずつ決めるときは、目視確認でオレンジの箇所を見て決めます。</p></div></li>
+          <li><span class="step-no">3</span><div><b>保留を振り分ける</b><p>左端の「設定」を開くと出る「保留の振り分け」には、保留の理由と書式ごとのまとまりが並びます。まとまりごとに「確定・申し送り・対象外」を押すと、一括で振り分けます。1ページずつ決めるときは、目視確認でオレンジの箇所を見て決めます。</p></div></li>
           <li><span class="step-no">4</span><div><b>保存する</b><p>振り分けた内容がリストの列に入ります。何をどう直したかは「訂正箇所」（H列）に入ります。振り分けていない保留は「保留」（G列）に残ります。</p></div></li>
         </ol>
         <table class="guide-table wide">
@@ -1199,13 +1370,13 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
           <li>前回とページ数が違うPDFを読み込むと、自動では続けずに知らせます。</li>
         </ul>
         <p class="tip">作業の途中でも、こまめに「結果をExcelで保存」しておくと安心です。保存していない作業があるときにタブを閉じようとすると、確認が出ます。</p>
-        <p><b>Excelに保存できないとき：</b>左下の「作業状態をJSONで保存」で、作業状態をJSONファイルに残せます。JSONには索引用語のExcelも入っているので、続きをするときは<b>PDFとJSONだけ</b>を読み込めば再開できます（「4 索引用語のExcel」の「作業状態（JSON）を読み込む」で選ぶか、PDFとJSONをいっしょにドロップします）。</p>
+        <p><b>Excelに保存できないとき：</b>「Excelで保存」の右の「▾」か「5 保存」にある「作業状態をJSONで保存」で、作業状態をJSONファイルに残せます。JSONには索引用語のExcelも入っているので、続きをするときは<b>PDFとJSONだけ</b>を読み込めば再開できます（「1 読み込み」の「作業状態（JSON）を読み込む」で選ぶか、PDFとJSONをいっしょにドロップします）。</p>
       </section>
 
       <section id="g-terms">
         <h3>用語を直す・追加する</h3>
         <ul>
-          <li><b>直す：</b>結果の表で用語を選び、目視確認の用語名の横にある「用語を直す」を押します。直した用語でPDFを検索し直します。</li>
+          <li><b>直す：</b>結果の表で用語を選び、目視確認の「その他」の「用語を直す」を押します（詳細欄の「用語と検索ワードを編集」でも直せます）。直した用語でPDFを検索し直します。</li>
           <li><b>追加：</b>結果の表の上の「＋ 用語を追加」を押します。リストの最後の行に追加し、PDFを検索します。</li>
           <li>直した内容は「訂正箇所」に「用語「大西洋」→「西洋」」「用語を追加」のように残ります。</li>
           <li>用語の括弧の中は除いて検索します（例：「ルター（マルティン）」は「ルター」で検索）。</li>
@@ -1214,10 +1385,10 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
 
       <section id="g-pdf">
         <h3>枠付きPDFで納品する</h3>
-        <p>左下の「枠付きPDFを保存」を押すと、拾った箇所に枠を付けたPDF（<code>元のファイル名_さくいん枠.pdf</code>）を保存します。Excelのリストとセットで納品できます。</p>
+        <p>「Excelで保存」の右の「▾」か「5 保存」にある「枠付きPDFを保存」を押すと、拾った箇所に枠を付けたPDF（<code>元のファイル名_さくいん枠.pdf</code>）を保存します。Excelのリストとセットで納品できます。</p>
         <ul>
           <li>枠はPDFの注釈（コメント）として入ります。Acrobatなどで移動・削除でき、コメントの一覧に用語とページが出ます。</li>
-          <li>どの扱いに枠を付けるかは、左の「7 枠付きPDFの出力」で選べます（初期値は確定と申し送り）。</li>
+          <li>どの扱いに枠を付けるかは、「5 保存」の「枠付きPDFの出力」で選べます（初期値は確定と申し送り）。</li>
         </ul>
       </section>
 
@@ -1225,15 +1396,15 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
         <h3>読みと50音順</h3>
         <p class="lead">用語の読みを読みリストから流し込み、保存するExcelを読みの50音順に並べ替えられます。</p>
         <ul>
-          <li><b>読みリスト：</b>「8 読みと50音順」で、読みリスト（1行に「語<code>TAB</code>読み」の .tsv／.csv／.txt）を読み込みます。アプリと同じフォルダに置いた <code>yomi-dict.tsv</code> を「ファイルを選ぶ」で選ぶか、GitHubに置いたファイルのURLを入れて「URLから取得」を押します。一度読み込んだリストはブラウザに記憶し、次回も使います。</li>
+          <li><b>読みリスト：</b>「5 保存」の「読みと50音順」で、読みリスト（1行に「語<code>TAB</code>読み」の .tsv／.csv／.txt）を読み込みます。アプリと同じフォルダに置いた <code>yomi-dict.tsv</code> を「ファイルを選ぶ」で選ぶか、GitHubに置いたファイルのURLを入れて「URLから取得」を押します。一度読み込んだリストはブラウザに記憶し、次回も使います。</li>
           <li><b>流し込みの順番：</b>手入力した読み → Excelの「読み」の列 → 自作の読みリスト → 基本の読みリスト → かなだけの用語はそのまま、の順に探します。括弧の中は除いて探します。</li>
-          <li><b>読み不明：</b>どれにも当たらない用語は「読み不明」になります。結果の表の上の「読み不明」で絞り込み、「読み仮名」の欄（用語の右隣）をダブルクリックして入力します。リストの語を組み合わせた候補が出ているときは、「使う」で採用できます。</li>
+          <li><b>読み不明：</b>どれにも当たらない用語は「読み不明」になります。結果の表の上の「読み不明」で絞り込み、詳細欄の「読み仮名」の「編集」を押して入力します。リストの語を組み合わせた候補が出ているときは、「使う」で採用できます。</li>
           <li><b>別読みあり：</b>リストにほかの読みもある語には「別読みあり」の札が付きます。札にマウスを重ねると、ほかの読みが出ます。</li>
           <li><b>自作リストに残す：</b>「手入力した読みを自作リストに加えて書き出す」で <code>yomi-user.tsv</code> を書き出します。フォルダやGitHubのファイルを置き換えると、ほかの本でも使えます。</li>
           <li><b>50音順に並び替える：</b>「50音順」で「保存時に50音順に並び替える」を選んで保存すると、用語の行を並べ替えます。移動した行は「並び替え」の列に「元は12行目」のように書き、用語と「並び替え」のセルを水色で塗ります。読みが不明な用語は末尾にまとめ、「読み仮名」のセルを薄い赤で塗ります。</li>
           <li><b>並び順の誤りを指摘する：</b>「並び順の誤りを指摘する（並び替えない）」を選ぶと、行は動かさず、50音順になっていない行の「並び替え」の列に「「産業革命」（3行目）の後ろへ」のように書き、黄色で塗ります。動かす行がいちばん少なくなるように指摘します。</li>
           <li><b>突合せ校正：</b>並び替え・誤りの指摘のどちらも使えます。「変更点」の列にも同じ内容を書きます。</li>
-          <li><b>書き込む列：</b>「9 Excelに出力する列」で、書き込む列のオン／オフと順番を変えられます。読みリストを読み込んでいるときの初期設定はアプリの結果の表と同じ順（用語の右隣に読み仮名、確定ページ…）、読み込んでいないときは従来の列配置（C列 確定ページ、D列 申し送りページ…）で、読み仮名と並び替えの列は書き込みません。</li>
+          <li><b>書き込む列：</b>「5 保存」の「Excelに出力する列」で、書き込む列のオン／オフと順番を変えられます。読みリストを読み込んでいるときの初期設定はアプリの結果の表と同じ順（用語の右隣に読み仮名、確定ページ…）、読み込んでいないときは従来の列配置（C列 確定ページ、D列 申し送りページ…）で、読み仮名と並び替えの列は書き込みません。</li>
         </ul>
         <p class="tip">数式・入力規則・結合セルなどのあるシートは、行を動かすと崩れるおそれがあるため並べ替えません（保存前に確認が出て、誤りの指摘だけにできます）。</p>
       </section>
@@ -1242,7 +1413,7 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
         <h3>AIに任せる（任意）</h3>
         <p>このパソコンで動かすAI（LM StudioやOllama）とつなぐと、判断の難しいページをAIに見てもらえます。AIを使わなくても、アプリのほかの機能はすべて使えます。</p>
         <ul>
-          <li><b>AIの提案：</b>「6 AI校正」で「要確認の用語を確認」などを押すと、AIが判定を提案します。「反映」を押すまでは結果を変えません。</li>
+          <li><b>AIの提案：</b>「4 目視確認」の「設定」を開いた「AI校正」で「要確認の用語を確認」などを押すと、AIが判定を提案します。「反映」を押すまでは結果を変えません。</li>
           <li><b>作業指示：</b>「AIへの作業指示」にお客さんからの指示などを貼り付けて「作業指示を実行」を押すと、AIがページを振り分けます。手動で決めたページは変えません。</li>
           <li>AIに送るのは用語と前後の文だけで、送り先はこのパソコンのサーバーだけです。</li>
         </ul>
@@ -1257,9 +1428,9 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
           <tr><td>索引ページの語まで拾われる</td><td>「検索するページ」に本文の範囲だけを入れます</td></tr>
           <tr><td>太字の語が対象外になる</td><td>強調箇所をクリックしてフォント名を確認し、「検索対象のフォントに加える」を押します</td></tr>
           <tr><td>検索で拾われないページがある</td><td>目視確認でそのページを開き、「文字をドラッグして追加」で文字を囲みます</td></tr>
-          <tr><td>地図の地名が拾われない</td><td>「5 検索の設定」の「1字ずつ置かれた文字（地図など）を、位置と書式からつなげて検索する」をオンにして検索し直します</td></tr>
-          <tr><td>ファイルを読み込めない</td><td>処理中（上のバーが動いている間）は読み込めません。終わってからドロップします</td></tr>
-          <tr><td>処理が終わらない</td><td>上のバーの右端の「中止」で止められます</td></tr>
+          <tr><td>地図の地名が拾われない</td><td>「2 検索の設定」の「1字ずつ置かれた文字（地図など）を、位置と書式からつなげて検索する」をオンにして検索し直します</td></tr>
+          <tr><td>ファイルを読み込めない</td><td>検索などの処理中は読み込めません。終わってからドロップします（PDFの読み込み中のExcelは順番待ちになります）</td></tr>
+          <tr><td>処理が終わらない</td><td>進み具合の表示にある「中止」で止められます</td></tr>
           <tr><td>保存ボタンが押せない</td><td>Excelの列の指定が重なっていないか確認します</td></tr>
         </table>
         <p class="tip">もっと詳しい説明は、アプリと一緒にお渡ししているREADMEにあります。</p>
@@ -1281,7 +1452,7 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
   </form>
 </dialog>
 
-<div class="drop-overlay" id="drop-overlay" hidden><div class="drop-overlay-box"><strong>ここにドロップして読み込み</strong><span>PDFとExcel（.xlsx）は、いっしょにドロップしても読み込めます</span></div></div>
+<div class="drop-overlay" id="drop-overlay" hidden><div class="drop-overlay-box"><strong>ここにドロップして読み込み</strong><span>PDFとExcel（.xlsx）は、いっしょにドロップしても、PDFの読み込み中にExcelを追加しても読み込めます</span></div></div>
 
 <dialog id="area-editor" aria-labelledby="ed-title">
   <div class="ed-head">
@@ -1311,6 +1482,7 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
         </select>
       </div>
       <div class="ed-readout" id="ed-readout"></div>
+      <p class="ed-suggest" id="ed-suggest" role="status" hidden></p>
       <p class="note" id="ed-hint"></p>
       <button id="ed-clear">この枠を消す</button>
     </div>
@@ -1463,7 +1635,7 @@ const USER_SETTINGS = {
   minBox: 0.004,
   sizeStep: 0.5,
   color: { scale: 3, ascent: 0.85, descent: 0.15, minContrast: 90, coreRatio: 0.75, ringPx: 2, levelStep: 51 },
-  panels: { foldedWidth: 30, sideDefault: 340, sideMin: 260, sideMaxRatio: 0.5, splitDefault: 50, splitMin: 25, splitMax: 80, keyStepPx: 20, keyStepPercent: 2 },
+  panels: { foldedWidth: 56, sideDefault: 360, sideMin: 260, sideMaxRatio: 0.5, splitDefault: null, splitKeyStart: 32, splitMin: 25, splitMax: 80, keyStepPx: 20, keyStepPercent: 2 },
   ai: {
     defaultUrl: "http://localhost:1234/v1",
     knownServers: [
@@ -1493,11 +1665,12 @@ const USER_SETTINGS = {
   sampleTextLength: 140,
   fontSampleLength: 18,
   resizeDebounceMs: 150,
-  menuWidth: 264,
+  menuWidth: 320,
   menuGap: 4,
   keyScopeDefault: "pagestyle",
   keyUnitDefault: "style",
   hitPadPx: 3,
+  boxLabelHeight: 20,
   autoRerunDelayMs: 400,
   hitMergeGap: 0.004,
   menuMinHeight: 160,
@@ -1521,13 +1694,20 @@ const USER_SETTINGS = {
   cmapSuffix: /-(?:Identity|Uni[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*|(?:90ms|90pv|83pv|Add|Ext)-RKSJ|EUC|RKSJ|NWP)-[HV]$/i,
   filterDebounceMs: 250,
   maxCanvasPixels: 16000000,
-  hitColors: { adopt: "#e0262f", hold: "#1f6fe0", exclude: "#1f9d55", pending: "#e08600" },
+  hitColors: { adopt: "#e0262f", hold: "#1f6fe0", exclude: "#157a40", pending: "#a85b00" },
   zoomLevels: [1, 1.5, 2, 3, 4],
+  oldHitColors: { exclude: "#1f9d55", pending: "#e08600" },
+  viewerFitWidthMax: 960,
+  viewerFitWidthBelow: 640,
+  viewerTools: { fullWidth: 1120, rowWidth: 780, rowHeight: 760 },
+  defaultHiddenColumns: { normal: [1, 3, 8, 9, 10, 11, 12, 13], proof: [1, 3, 8, 10, 11, 12, 13] },
+  optionalColumns: { ai: 8, pending: 9 },
   pickMinSize: 0.004,
   guideSpyOffset: 80,
   searchSeparators: "・･=＝―‐‑–—-",
   listPageSeparators: /[、，・･;；]/g,
   listPageBlank: /^[\s\-—―–ー‐−]*$/,
+  nombreSuggest: { margin: 0.14, lineTolerance: 0.5, gap: 0.006, sameX: 0.04, sameY: 0.015, minPages: 2, minRatio: 0.3, padX: 0.012, padY: 0.006 },
   editorDefaultTarget: { nombre: "left", area: "common" },
   titleSuffixes: ["首相", "大統領", "副大統領", "国王", "女王", "王妃", "皇帝", "皇后", "大王", "王", "教皇", "法王", "総統", "書記長", "主席", "国家主席", "首席", "将軍", "提督", "元帥", "博士", "氏", "夫人", "外相", "蔵相", "国務長官", "大使", "司令官", "総督", "枢機卿", "公", "卿", "師", "首長", "議長", "党首"],
   qualifierWindow: 24,
@@ -1579,8 +1759,34 @@ const USER_SETTINGS = {
     bold: /bold|bd\b|heavy|black|ultra|extra|demi|semi|-b$|-db$|-e$|-h$|-eb$|-u$|w[6-9]|w1[0-2]|pro-?b|std-?b|pr6n?-?b|\bb\b|gb1|futo/i
   },
   text: {
-    tagline: "教科書PDFから索引用語のページを拾い、Excelに転記します。ファイルはこのパソコンの中だけで処理します。",
-    steps: ["PDF", "判定", "ノンブル", "フォント", "Excel", "検索", "保存"],
+    steps: ["読み込み", "検索の設定", "検索", "目視確認", "保存"],
+    stepOpen: (label) => `「${label}」の画面を開く`,
+    stepDone: "済",
+    views: {
+      load: { title: "読み込み", lead: "教科書のPDFと、索引用語のExcelを読み込みます。ファイルはこのパソコンの中だけで処理します。" },
+      setup: { title: "検索の設定", lead: "ノンブルの位置と、対象のフォントを決めて検索します。" },
+      review: { title: "設定", lead: "" },
+      save: { title: "保存", lead: "書き込む列などを確かめて保存します。元のファイルは書き換えません。" }
+    },
+    pillState: { ok: "済", warn: "要確認", down: "不可", "": "未" },
+    nextLoad: (need) => `次に読み込むもの：${need.join("・")}`,
+    nextLoadDone: "読み込みが終わりました。Excelの列を確かめて、次へ進みます。",
+    needPdf: "PDF",
+    needXlsx: "Excel",
+    nextNombre: "次にすること：「ノンブルの位置を指定」を押します。",
+    nextFont: "次にすること：対象のフォントを1つ以上選びます。",
+    nextRun: "準備ができました。「検索して転記」を押します。",
+    nextRerun: "設定を変えたときは、検索し直します。",
+    nextSaveNone: "保存できる結果がまだありません。先に検索します。",
+    nextSaveStale: "設定が変わっています。検索し直してから保存します。",
+    nextSave: "保存の準備ができています。",
+    nextSaved: "Excelに保存済みです。",
+    termCount: (i, n) => `${i} / ${n}語`,
+    detailTitle: (term) => `「${term}」の詳細`,
+    detailEdit: "編集",
+    detailEditTerm: "用語と検索ワードを編集",
+    detailNone: "なし",
+    chipCount: (i, n) => `${i ? `${i} / ` : ""}${n}ページ`,
     pdfLoaded: (name, pages) => `${name}（${pages}ページ）`,
     xlsxLoaded: (name) => name,
     readingPdf: (done, total) => `PDFの文字を読み取り中… ${done} / ${total}`,
@@ -1646,8 +1852,6 @@ const USER_SETTINGS = {
     fontNote: (label) => `「${label}」のフォントだけで検索した。`,
     filterAi: "AI提案",
     filterExcluded: "対象外のみ",
-    actIdleNext: (step) => `待機中（次の手順：${step}）`,
-    actIdleDone: "待機中（すべての手順が完了）",
     zoomFit: "全体",
     ruleState: { adopt: "確定", hold: "申し送り", exclude: "対象外" },
     ruleNeedSelected: "「選択中の用語だけ」のときは、先に結果の表で用語を選んでください。",
@@ -1699,6 +1903,9 @@ const USER_SETTINGS = {
     mapSameAsTerm: "確定ページ・申し送り・対象外・備考のどれかが、用語の列と同じ列になっています。このまま保存すると用語が上書きされるため、列を選び直してください。",
     mapDuplicate: "同じ列が2つ以上の役割に指定されています。列を選び直してください。",
     actPdf: "PDFを読み込み中…",
+    queueHint: "索引用語のExcelも、いまドロップできます。PDFの読み込みが終わると、続けて読み込みます。",
+    queueWaiting: (names) => `順番待ち：${names}`,
+    queueNoPdf: "PDFの読み込み中です。ほかのPDFは、読み込みが終わってからドロップしてください。",
     actPdfPages: (d, total) => `PDFを読み込み中… ${d} / ${total}ページ`,
     actColor: "文字色を解析中…",
     actAi: "AI校正中…",
@@ -1815,7 +2022,7 @@ const USER_SETTINGS = {
     listBaseNoteOn: (n, total) => `リストにページの記載がある用語：${total}件中 ${n}件。リストを基準にし、検索結果との過不足は「保留」の列に分けて転記します。リストの確定・申し送り・対象外の列は、振り分けるまで変えません。`,
     listBaseNoteOff: "オフのときは、リストに書かれたページを使わず、アプリの判定で転記します。",
     listBaseReady: "このリストにはページが書かれています。ノンブルを指定して「検索して転記」を押すと、リストを基準に突き合わせます。",
-    doneListBase: (terms, n) => `完了：リストを基準に用語 ${terms}件を突き合わせました。過不足は 保留 ${n}ページです。左の「保留の振り分け」か目視確認で振り分けてください。`,
+    doneListBase: (terms, n) => `完了：リストを基準に用語 ${terms}件を突き合わせました。過不足は 保留 ${n}ページです。「設定」を開いた「保留の振り分け」か目視確認で振り分けてください。`,
     viewerPending: (items) => `保留：${items}`,
     fixAdded: "用語を追加",
     fixTerm: (a, b) => `用語「${a}」→「${b}」`,
@@ -1850,9 +2057,12 @@ const USER_SETTINGS = {
     headerSkipped: "シートを崩さないよう、見出し行は挿入しませんでした。",
     headerNoteOverwrite: (row) => `${row}行目の見出しを、確定ページ・申し送りページ・対象外ページ・備考に書き換えて保存します。`,
     detach: "別ウィンドウ",
-    fold: "折りたたむ",
+    fold: "◀ たたむ",
+    foldRight: "たたむ ▶",
+    foldDown: "▼ たたむ",
+    openUp: "▲ 開く",
     secToggle: "クリックでこの項目を折りたたむ／広げる",
-    unfold: "開く",
+    unfold: (name) => (name === "目視確認" ? "◀\nPDF" : `▶\n${name}`),
     foldTitle: (name) => `「${name}」を折りたたんで隠します`,
     unfoldTitle: (name) => `「${name}」を開きます`,
     attachBack: "ここに戻す",
@@ -1889,6 +2099,7 @@ const USER_SETTINGS = {
     edReadArea: "この見開きで使う検索範囲",
     edAreaWhole: "ページ全体（未指定）",
     edUsing: (src) => `${src}の枠`,
+    edSuggest: (found, total) => `ノンブルの位置の候補を枠で出しました（${total}ページ中 ${found}ページで読み取れます）。数字が枠に入っていれば「完了」を押します。違うときは、数字をドラッグで囲み直します。`,
     edFoot: "完了を押すと、全ページに枠を当てはめて読み取ります。",
     nombreNotSet: "ノンブルの位置：未指定",
     nombreSummary: (found, total) => `ノンブルを ${total}ページ中 ${found}ページで読み取りました。`,
@@ -2022,7 +2233,7 @@ const USER_SETTINGS = {
     yomiExported: (name, n) => `${name} を書き出しました（自作の読みリスト ${n.toLocaleString()}語）。同じフォルダやGitHubのファイルを置き換えると、次回からも使えます。`,
     yomiNothingToExport: "手入力した読みがありません。",
     yomiUserHeader: "# さくいん拾い 自作の読みリスト（書式：語<TAB>読み<TAB>ほかの読み）",
-    yomiDropHere: "読みリスト（.tsv／.csv／.txt）は「8 読みと50音順」の欄から読み込んでください。",
+    yomiDropHere: "読みリスト（.tsv／.csv／.txt）は「5 保存」の「読みと50音順」から読み込んでください。",
     orderNote: {
       none: "保存するExcelの行の並びは変えません。",
       sort: "保存するExcelで、用語の行を読みの50音順（JIS X 4061にもとづく順）に並べ替えます。移動した行は「並び替え」の列に元の行を書き、用語と「並び替え」のセルを水色で塗ります。突合せ校正では「変更点」にも書きます。",
@@ -2035,9 +2246,9 @@ const USER_SETTINGS = {
     orderDiff: (text) => text.startsWith("並び順") ? text : `並び順：${text}`,
     orderUnknown: "読み不明のため並び順を確認できず",
     checkDone: (n, unknown) => `並び順を確かめました（誤り ${n}行${unknown ? `、読み不明 ${unknown}行` : ""}。「並び替え」の列に黄色で印を付けています）。`,
-    outDuplicate: "Excelに出力する列が重なっています。「9 Excelに出力する列」を確かめてください。",
-    outOverlapTerm: "Excelに出力する列が用語の列と重なっています。「9 Excelに出力する列」で並べ直してください。",
-    outOverlapProof: "突合せ校正で出力する列が、お客さんのリストの列と重なっています。「9 Excelに出力する列」で並べ直してください。",
+    outDuplicate: "Excelに出力する列が重なっています。「5 保存」の「Excelに出力する列」を確かめてください。",
+    outOverlapTerm: "Excelに出力する列が用語の列と重なっています。「5 保存」の「Excelに出力する列」で並べ直してください。",
+    outOverlapProof: "突合せ校正で出力する列が、お客さんのリストの列と重なっています。「5 保存」の「Excelに出力する列」で並べ直してください。",
     outModeNormal: "通常の保存で書き込む列です。チェックを外した列は書き込みません。↑↓で並べ替えると、列の位置が入れ替わります（元の列にあった内容は、新しい位置へ移します）。",
     outModeProof: "突合せ校正の保存で、リストの右側に追加する列です。お客さんのリストの列は書き換えません。",
     outReset: "アプリの表と同じ順に並べる",
@@ -2064,8 +2275,8 @@ const USER_SETTINGS = {
     colToggle: (label) => `クリックで「${label}」の列を折りたたむ／広げる`,
     notFound: "PDF内に見つからず。表記ゆれ（漢字／かな、旧字体、送り仮名など）を確認のこと。",
     notFoundFont: "選んだフォント・範囲では見つからず。表記ゆれ、またはフォントの選び方を確認のこと。",
-    viewerEmpty: "結果の用語をクリックすると、PDFの該当ページを表示して、拾った箇所を強調します。上の「ページ」にノンブルを入れると、好きなページを表示できます。",
-    viewerNoHit: "この用語はPDF内に見つかりませんでした。上の「ページ」でページを開き、「文字をドラッグして追加」で本文の文字を囲むと、確定ページに追加できます。",
+    viewerEmpty: "結果の用語をクリックすると、PDFの該当ページを表示して、拾った箇所を強調します。「その他」の「ページ」にノンブルを入れると、好きなページを表示できます。",
+    viewerNoHit: "この用語はPDF内に見つかりませんでした。「その他」の「ページ」でページを開き、「文字をドラッグして追加」で本文の文字を囲むと、確定ページに追加できます。",
     viewerPage: (no, pdf) => `p.${PageNo.label(no)}（PDF ${pdf}枚目）`,
     viewerPageNoNombre: (pdf) => `PDF ${pdf}枚目（ノンブルなし）`,
     viewerPageMissing: (no) => `p.${PageNo.label(no)}（PDFにないページ）`,
@@ -3009,6 +3220,51 @@ class NombreLocator {
       max: values.length ? Math.max(...values) : null
     };
   }
+  static numbersOnPage(items) {
+    const cfg = USER_SETTINGS.nombreSuggest;
+    const list = items.filter((it) => !it.ruby && !it.hidden && [it.y + it.h / 2].every((y) => y < cfg.margin || y > 1 - cfg.margin)).sort((a, b) => a.x - b.x);
+    const runs = [];
+    for (const it of list) {
+      const run = runs.find((r) => Math.abs(r.y - it.y) < it.h * cfg.lineTolerance && it.x - r.right < it.w * 0.5 + cfg.gap && it.x >= r.left);
+      if (run) { run.s += it.s; run.right = Math.max(run.right, it.x + it.w); run.top = Math.max(run.top, it.y + it.h); run.bottom = Math.min(run.bottom, it.y); }
+      else runs.push({ s: it.s, y: it.y, left: it.x, right: it.x + it.w, top: it.y + it.h, bottom: it.y });
+    }
+    return runs.map((r) => ({ ...r, value: PageNo.parse(TextNormalizer.strip(r.s)) })).filter((r) => r.value !== null);
+  }
+  static suggest(reader, layout) {
+    const cfg = USER_SETTINGS.nombreSuggest;
+    const rects = { left: null, right: null };
+    for (const side of ["left", "right"]) {
+      const clusters = [];
+      let pages = 0;
+      reader.pages.forEach((items, i) => {
+        if (layout.sideOf(i) !== side) return;
+        pages++;
+        for (const c of NombreLocator.numbersOnPage(items)) {
+          const x = (c.left + c.right) / 2;
+          const y = (c.top + c.bottom) / 2;
+          let k = clusters.find((g) => Math.abs(g.x - x) < cfg.sameX && Math.abs(g.y - y) < cfg.sameY);
+          if (!k) { k = { x, y, list: [] }; clusters.push(k); }
+          k.list.push({ ...c, offset: c.value - i });
+        }
+      });
+      for (const g of clusters) {
+        const counts = new Map();
+        for (const c of g.list) counts.set(c.offset, (counts.get(c.offset) || 0) + 1);
+        g.good = g.list.filter((c) => counts.get(c.offset) > 1);
+      }
+      const best = clusters.sort((a, b) => b.good.length - a.good.length)[0];
+      if (!best || best.good.length < Math.max(cfg.minPages, pages * cfg.minRatio)) continue;
+      const clamp = (v) => Math.max(0, Math.min(1, v));
+      rects[side] = {
+        left: clamp(Math.min(...best.good.map((c) => c.left)) - cfg.padX),
+        right: clamp(Math.max(...best.good.map((c) => c.right)) + cfg.padX),
+        bottom: clamp(Math.min(...best.good.map((c) => c.bottom)) - cfg.padY),
+        top: clamp(Math.max(...best.good.map((c) => c.top)) + cfg.padY)
+      };
+    }
+    return rects.left || rects.right ? { common: null, ...rects } : null;
+  }
   static serial(total, first) {
     return { numbers: Array.from({ length: total }, (_, i) => i + first), estimated: new Set(), missing: [], jumps: [], found: total, total, serial: true };
   }
@@ -3025,13 +3281,18 @@ class AreaEditor {
     this.mode = "nombre";
     this.target = USER_SETTINGS.editorDefaultTarget.nombre;
     this.seenModes = new Set();
+    this.suggested = false;
     this.spread = 0;
     this.drag = null;
     this.resizeTimer = 0;
     this.handlers = {
       close: () => this.dialog.close(),
-      apply: () => this.dialog.close(),
-      closed: () => this.app.onAreasEdited(),
+      apply: () => { this.suggested = false; this.dialog.close(); },
+      closed: () => {
+        if (this.suggested) this.app.nombreAreas.clear();
+        this.suggested = false;
+        this.app.onAreasEdited();
+      },
       prev: () => this.gotoSpread(this.spread - 1),
       next: () => this.gotoSpread(this.spread + 1),
       jump: () => this.gotoSpread(this.spreadOf((parseInt(this.$("ed-page").value, 10) || 1) - 1)),
@@ -3040,9 +3301,10 @@ class AreaEditor {
       firstSide: () => {
         const keep = this.pagesOf(this.spread).find((i) => i !== null) ?? 0;
         this.app.layout.firstSide = this.$("ed-first-side").value;
+        if (this.suggested) { this.app.nombreAreas.clear(); this.suggest(); }
         this.gotoSpread(this.spreadOf(keep));
       },
-      clear: () => { this.currentSet().rects[this.target] = null; this.refresh(); },
+      clear: () => { this.suggested = false; this.currentSet().rects[this.target] = null; this.refresh(); },
       down: (e) => this.onDown(e),
       move: (e) => this.onMove(e),
       up: (e) => this.onUp(e),
@@ -3111,8 +3373,16 @@ class AreaEditor {
     this.$("ed-first-side").value = this.app.layout.firstSide;
     this.$("ed-total").textContent = `/ ${this.app.pdf.pages.length}`;
     this.$("ed-page").max = this.app.pdf.pages.length;
+    this.suggest();
     this.dialog.showModal();
     await this.gotoSpread(this.spread);
+  }
+  suggest() {
+    if (this.mode !== "nombre" || this.app.nombreAreas.hasAny()) return;
+    const rects = NombreLocator.suggest(this.app.pdf, this.app.layout);
+    if (!rects) return;
+    this.app.nombreAreas.rects = rects;
+    this.suggested = true;
   }
   async gotoSpread(spread) {
     this.spread = Math.max(0, Math.min(this.spreadCount() - 1, spread));
@@ -3177,6 +3447,7 @@ class AreaEditor {
       const key = this.target === "common" ? "common" : side;
       this.target = key;
       this.currentSet().rects[key] = rect;
+      if (this.mode === "nombre") this.suggested = false;
     }
     this.refresh();
   }
@@ -3195,6 +3466,12 @@ class AreaEditor {
       const tag = document.createElement("span");
       tag.className = "box-label";
       tag.textContent = label;
+      const height = this.stages[side].clientHeight;
+      const need = USER_SETTINGS.boxLabelHeight;
+      const roomAbove = (1 - rect.top) * height >= need;
+      el.classList.toggle("label-right", (rect.left + rect.right) / 2 > 0.5);
+      el.classList.toggle("label-below", !roomAbove && rect.bottom * height >= need);
+      el.classList.toggle("label-inside", !roomAbove && rect.bottom * height < need);
       el.append(tag);
     }
     this.stages[side].append(el);
@@ -3215,6 +3492,12 @@ class AreaEditor {
       for (const b of this.$(id).querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.value === val));
     }
     this.$("ed-target-note").textContent = t.edTargetNote[this.target];
+    const suggested = this.suggested && this.mode === "nombre";
+    this.$("ed-suggest").hidden = !suggested;
+    if (suggested) {
+      const read = NombreLocator.readAll(this.app.pdf, this.app.nombreAreas, layout, false);
+      this.$("ed-suggest").textContent = t.edSuggest(read.found, read.total);
+    }
     this.$("ed-hint").textContent = t.edHint[this.mode];
     this.$("ed-foot-note").textContent = t.edFoot;
     for (const side of ["left", "right"]) {
@@ -5140,6 +5423,8 @@ class ColumnMapper {
 class ResultView {
   static NORMAL_ORDER = [0, 1, 12, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   static PROOF_ORDER = [0, 1, 12, 8, 3, 4, 5, 11, 6, 2, 7, 9, 10];
+  static TERM_COL = 2;
+  static YOMI_COL = 13;
   static EDIT_ROLES = { "c-term": "term", "c-pages": "pages", "c-held": "held", "c-excluded": "excluded", "c-note": "note", "c-exnote": "exclNote", "c-fixes": "fixes", "c-yomi": "yomi" };
   constructor(app) {
     this.app = app;
@@ -5250,7 +5535,7 @@ class ResultView {
       if (!g || e.button !== 0) return;
       e.preventDefault();
       e.stopPropagation();
-      if (!this.widths) this.widths = this.baseThs.map((th) => Math.round(th.getBoundingClientRect().width));
+      if (!this.widths) this.widths = this.baseThs.map((th) => Math.round(th.getBoundingClientRect().width) || USER_SETTINGS.colDefaultWidth);
       const i = this.colId(g.closest("th")) - 1;
       this.drag = { i, x: e.clientX, w: this.widths[i], g };
       g.setPointerCapture(e.pointerId);
@@ -5276,6 +5561,38 @@ class ResultView {
       this.applyWidths();
     };
     for (const [ev, fn] of [["pointerdown", "gripDown"], ["pointermove", "gripMove"], ["pointerup", "gripUp"], ["pointercancel", "gripUp"], ["dblclick", "gripReset"]]) this.head.addEventListener(ev, this.handlers[fn]);
+    this.columnPrefs = Prefs.get("columnVisibility", {});
+    this.colsList = UI.byId("cols-list");
+    this.colsReset = UI.byId("cols-reset");
+    this.detail = UI.byId("term-detail");
+    this.handlers.cols = (e) => {
+      const input = e.target.closest("input[data-col]");
+      if (!input) return;
+      this.columnPrefs[input.dataset.col] = input.checked;
+      Prefs.set("columnVisibility", this.columnPrefs);
+      this.applyCollapse();
+    };
+    this.handlers.colsReset = () => {
+      this.columnPrefs = {};
+      Prefs.set("columnVisibility", {});
+      this.applyCollapse();
+    };
+    this.handlers.detail = (e) => {
+      const accept = e.target.closest("button[data-yomi-accept]");
+      if (accept) { this.app.acceptYomiCandidate(parseInt(accept.dataset.yomiAccept, 10)); return; }
+      if (e.target.closest("button[data-detail-fold]")) {
+        Prefs.set("detailFolded", !Prefs.get("detailFolded", false));
+        this.renderDetail();
+        this.detail.querySelector("[data-detail-fold]")?.focus();
+        return;
+      }
+      const btn = e.target.closest("button[data-edit-role]");
+      if (btn) this.editFromDetail(btn.dataset.editRole);
+    };
+    this.colsList.addEventListener("change", this.handlers.cols);
+    this.colsReset.addEventListener("click", this.handlers.colsReset);
+    this.detail.addEventListener("click", this.handlers.detail);
+    this.detail.addEventListener("change", this.handlers.font);
     this.applyCollapse();
     this.summary.addEventListener("click", this.handlers.filter);
     this.body.addEventListener("click", this.handlers.row);
@@ -5379,6 +5696,7 @@ class ResultView {
     this.editing = { ta, index };
     ta.focus();
     ta.select();
+    box.scrollIntoView({ block: "nearest" });
   }
   cancelEdit() {
     const ed = this.editing;
@@ -5390,8 +5708,107 @@ class ResultView {
   colId(th) {
     return this.baseThs.indexOf(th) + 1;
   }
+  isColumnShown(id) {
+    if (id === ResultView.YOMI_COL && !this.yomiShown) return false;
+    const saved = this.columnPrefs[id];
+    if (typeof saved === "boolean") return saved;
+    const optional = USER_SETTINGS.optionalColumns;
+    if (id === optional.ai && this.rows.some((r) => r.aiLabel)) return true;
+    if (id === optional.pending && !this.isSample && this.rows.some((r) => r.pendingCount)) return true;
+    return !USER_SETTINGS.defaultHiddenColumns[this.proofMode ? "proof" : "normal"].includes(id);
+  }
+  renderColumnMenu(ths) {
+    this.colsList.replaceChildren(...ths.filter((th) => this.colId(th) !== ResultView.YOMI_COL || this.yomiShown).map((th) => {
+      const id = this.colId(th);
+      const label = document.createElement("label");
+      label.className = "check";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.dataset.col = id;
+      input.checked = this.isColumnShown(id);
+      input.disabled = id === ResultView.TERM_COL;
+      const text = document.createElement("span");
+      text.textContent = th.firstChild?.nodeValue || "";
+      label.append(input, text);
+      return label;
+    }));
+  }
+  editFromDetail(role) {
+    const index = this.selected;
+    const row = this.rows[index];
+    if (!row) return;
+    if (role === "term") {
+      const td = this.body.querySelector(`tr[data-index="${index}"] td.c-term`);
+      if (!td) return;
+      this.startEdit(td, index, role);
+      td.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    const cell = this.detail.querySelector(`dd[data-role="${role}"]`);
+    if (cell) this.startEdit(cell, index, role);
+  }
+  renderDetail() {
+    const t = USER_SETTINGS.text;
+    const row = this.isSample ? null : this.rows[this.selected];
+    this.detail.hidden = !row;
+    if (!row) { this.detail.replaceChildren(); return; }
+    const head = document.createElement("div");
+    head.className = "detail-head";
+    const title = document.createElement("h3");
+    title.textContent = t.detailTitle(row.term);
+    const editButton = (role, text) => {
+      const b = document.createElement("button");
+      b.dataset.editRole = role;
+      b.textContent = text;
+      return b;
+    };
+    const folded = Prefs.get("detailFolded", false);
+    const toggle = document.createElement("button");
+    toggle.dataset.detailFold = "";
+    toggle.setAttribute("aria-expanded", String(!folded));
+    toggle.textContent = folded ? t.openUp : t.foldDown;
+    this.detail.classList.toggle("detail-folded", folded);
+    if (folded) {
+      const brief = document.createElement("span");
+      brief.className = "detail-brief";
+      brief.textContent = String(row.note || "").split("\n")[0];
+      brief.title = String(row.note || "");
+      head.append(title, brief, toggle);
+      this.detail.replaceChildren(head);
+      return;
+    }
+    head.append(title, editButton("term", t.detailEditTerm), toggle);
+    const list = document.createElement("dl");
+    const edited = new Set(row.editedCols || []);
+    const add = (label, role, fill, canEdit) => {
+      const dt = document.createElement("dt");
+      dt.textContent = label;
+      const dd = document.createElement("dd");
+      if (role) dd.dataset.role = role;
+      const body = document.createElement("div");
+      body.className = "detail-value";
+      fill(body);
+      if (!body.childNodes.length) { body.textContent = t.detailNone; body.classList.add("none"); }
+      if (role && edited.has(role)) dd.classList.add("edited");
+      dd.append(body);
+      if (canEdit) { const b = editButton(role, t.detailEdit); b.setAttribute("aria-label", `${label}を${t.detailEdit}`); dd.append(b); }
+      list.append(dt, dd);
+    };
+    const plain = (value) => (el) => { if (value) el.append(String(value)); };
+    const head2 = (i) => this.baseThs[i].firstChild?.nodeValue || "";
+    add(head2(9), "note", plain(row.note), true);
+    add(head2(10), "exclNote", plain(row.exclNote), true);
+    if (this.yomiShown) add(head2(12), "yomi", (el) => this.fillYomiCell(el, row, this.selected), true);
+    add(head2(2), "", (el) => { const sel = this.fontSelect(this.selected, row.fontChoice || ""); sel.id = "detail-font"; el.append(sel); }, false);
+    if (row.pending) add(head2(8), "", plain(row.pending), false);
+    if (row.aiLabel) add(head2(7), "", plain(row.aiLabel), false);
+    add(head2(11), "fixes", plain(row.fixes), true);
+    this.detail.replaceChildren(head, list);
+  }
   applyCollapse() {
     const ths = [...this.head.querySelectorAll("th")];
+    for (let n = 1; n <= USER_SETTINGS.maxTableColumns; n++) this.table.classList.toggle(`hc-${n}`, !!ths[n - 1] && !this.isColumnShown(this.colId(ths[n - 1])));
+    this.renderColumnMenu(ths);
     for (let n = 1; n <= USER_SETTINGS.maxTableColumns; n++) this.table.classList.toggle(`cc-${n}`, !!ths[n - 1] && this.collapsed.has(this.colId(ths[n - 1])));
     this.applyWidths();
   }
@@ -5410,13 +5827,14 @@ class ResultView {
     let total = 0;
     ths.forEach((th) => {
       const id = this.colId(th);
+      if (!this.isColumnShown(id)) return;
       const w = this.collapsed.has(id) ? folded : this.widths[id - 1];
       th.style.width = `${w}px`;
       total += w;
     });
     this.table.style.tableLayout = "fixed";
     this.table.style.width = `${total}px`;
-    this.table.style.minWidth = "0";
+    this.table.style.minWidth = "100%";
   }
   wordKey(v) {
     return TextNormalizer.fold(TextNormalizer.normalize(String(v ?? ""))).replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
@@ -5467,6 +5885,7 @@ class ResultView {
     this.rows[index] = row;
     this.renderSummary();
     const old = this.body.querySelector(`tr[data-index="${index}"]`);
+    if (index === this.selected) this.renderDetail();
     if (!old) { if (this.passes(row)) this.render(); return; }
     if (this.passes(row) || index === this.selected) old.replaceWith(this.buildRow(row, index)); else old.remove();
     this.renderFilterCount(this.body.querySelectorAll("tr[data-index]").length);
@@ -5478,6 +5897,7 @@ class ResultView {
   }
   select(index) {
     this.selected = index;
+    if (this.editing?.index !== index || !this.detail.contains(this.editing?.ta)) this.renderDetail();
     for (const tr of this.body.querySelectorAll("tr")) tr.setAttribute("aria-selected", String(parseInt(tr.dataset.index, 10) === index));
     const active = this.body.ownerDocument.activeElement;
     if (active?.matches?.("tr[data-index]") && this.body.contains(active) && parseInt(active.dataset.index, 10) !== index) this.body.querySelector(`tr[data-index="${index}"]`)?.focus({ preventScroll: true });
@@ -5511,12 +5931,15 @@ class ResultView {
     this.head.closest("table")?.classList.toggle("no-yomi", !this.yomiShown);
     this.renderSummary();
     this.renderHeads();
+    this.table.classList.toggle("proof", !!this.proofMode);
+    this.applyCollapse();
     const anchor = this.captureAnchor();
     const trs = [];
     this.rows.forEach((r, index) => { if (this.passes(r) || (this.keepSelected && index === this.selected)) trs.push(this.buildRow(r, index)); });
     this.body.replaceChildren(...trs);
     this.restoreAnchor(anchor);
     this.renderFilterCount(trs.length);
+    this.renderDetail();
     const lines = this.isSample ? t.notesBefore : this.proofMode ? t.notesProof : t.notesAfterRun;
     UI.byId("notes").replaceChildren(...lines.map((s) => {
       const li = document.createElement("li");
@@ -5590,13 +6013,15 @@ class ResultView {
     const active = !this.isSample && (this.filter !== "all" || !!this.word);
     UI.byId("row-filter-count").textContent = active ? USER_SETTINGS.text.filterShown(shown, this.rows.length) : "";
     this.filterClear.hidden = !active;
+    UI.byId("filter-active").hidden = !active;
+    UI.byId("btn-filter").setAttribute("aria-pressed", String(!!this.word));
   }
   renderSummary() {
     const t = USER_SETTINGS.text;
     const counts = { all: this.rows.length, pending: 0, ok: 0, review: 0, excluded: 0, none: 0, ai: 0, changed: 0, yomi: 0 };
     this.rows.forEach((r) => { counts[r.status]++; if (r.aiCls === "warn" || r.aiCls === "err") counts.ai++; if (r.changed) counts.changed++; if (!this.isSample && this.yomiShown && !r.yomi) counts.yomi++; });
     const proof = this.rows.some((r) => r.proof);
-    const keys = ["all"].concat(proof ? ["changed"] : [], ["pending", "ok", "review", "excluded", "none"].filter((k) => (k !== "excluded" && k !== "pending") || counts[k])).concat(counts.ai ? ["ai"] : [], counts.yomi || this.filter === "yomi" ? ["yomi"] : []);
+    const keys = ["all"].concat(proof ? ["changed"] : [], ["pending", "review", "none", "ok", "excluded"].filter((k) => (k !== "excluded" && k !== "pending") || counts[k])).concat(counts.ai ? ["ai"] : [], counts.yomi || this.filter === "yomi" ? ["yomi"] : []);
     this.summary.replaceChildren(...keys.map((key) => {
       const b = document.createElement("button");
       b.className = "chip";
@@ -5707,6 +6132,10 @@ class ResultView {
     this.filterInput.removeEventListener("input", this.handlers.word);
     this.filterCol.removeEventListener("change", this.handlers.wordCol);
     this.filterClear.removeEventListener("click", this.handlers.clear);
+    this.colsList.removeEventListener("change", this.handlers.cols);
+    this.colsReset.removeEventListener("click", this.handlers.colsReset);
+    this.detail.removeEventListener("click", this.handlers.detail);
+    this.detail.removeEventListener("change", this.handlers.font);
     this.head.removeEventListener("click", this.handlers.head);
     this.body.removeEventListener("dblclick", this.handlers.dbl);
     this.searchInput.removeEventListener("input", this.handlers.searchInput);
@@ -5724,6 +6153,7 @@ class HitColors {
   constructor(app) {
     this.app = app;
     this.colors = { ...USER_SETTINGS.hitColors, ...Prefs.get("hitColors", {}) };
+    for (const [role, old] of Object.entries(USER_SETTINGS.oldHitColors)) if (this.colors[role] === old) this.colors[role] = USER_SETTINGS.hitColors[role];
     this.onInput = (e) => {
       const input = e.target.closest("input[data-hit-color]");
       if (!input) return;
@@ -5778,6 +6208,7 @@ class PageViewer {
     this.renderToken = 0;
     this.layoutMode = Prefs.get("viewerLayout", "single");
     this.zoomIndex = 0;
+    this.fitWidth = Prefs.get("viewerFitWidth", null);
     this.aim = null;
     this.aimOrder = [];
     this.aimPage = null;
@@ -5835,7 +6266,22 @@ class PageViewer {
         if (!btn) return;
         const step = parseInt(btn.dataset.zoom, 10);
         const max = USER_SETTINGS.zoomLevels.length - 1;
+        if (step === 0) { this.fitWidth = false; Prefs.set("viewerFitWidth", false); }
         this.zoomIndex = step === 0 ? 0 : Math.max(0, Math.min(max, this.zoomIndex + step));
+        this.renderToolbar();
+        this.redraw(false);
+      },
+      chipWheel: (e) => {
+        const box = this.$("viewer-chips");
+        if (box.scrollWidth <= box.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        box.scrollLeft += e.deltaY;
+      },
+      chipScroll: () => this.markChipEdges(),
+      fitWidth: () => {
+        this.fitWidth = !this.isFitWidth();
+        Prefs.set("viewerFitWidth", this.fitWidth);
+        this.zoomIndex = 0;
         this.renderToolbar();
         this.redraw(false);
       },
@@ -5855,6 +6301,8 @@ class PageViewer {
       [this.$("viewer-goto-form"), "submit", this.handlers.goto],
       [this.$("viewer-pick"), "click", this.handlers.pick],
       [this.$("viewer-chips"), "click", this.handlers.chip],
+      [this.$("viewer-chips"), "wheel", this.handlers.chipWheel],
+      [this.$("viewer-chips"), "scroll", this.handlers.chipScroll],
       [this.spreadEl, "click", this.handlers.stage],
       [this.spreadEl, "keydown", this.handlers.stageKey],
       [this.spreadEl, "pointerdown", this.handlers.down],
@@ -5865,6 +6313,7 @@ class PageViewer {
       [this.$("viewer-rules"), "click", this.handlers.rules],
       [this.$("viewer-layout"), "click", this.handlers.layout],
       [this.$("viewer-zoom"), "click", this.handlers.zoom],
+      [this.$("viewer-fit-width"), "click", this.handlers.fitWidth],
       [this.$("viewer-ai-apply"), "click", this.handlers.applyAi],
       [this.$("viewer-term-edit"), "click", this.handlers.termEdit],
       [this.$("viewer-font"), "change", this.handlers.font],
@@ -5874,9 +6323,43 @@ class PageViewer {
       [window, "resize", this.handlers.resize]
     ];
     for (const [el, ev, fn] of this.bindings) el.addEventListener(ev, fn);
+    this.toolsHome = this.$("wide-tools");
+    this.toolsMenu = this.$("menu-tools");
+    this.tools = this.$("viewer-tools");
+    this.aimHome = this.$("aim-slot");
+    this.aimEl = this.$("viewer-aim");
+    this.observer = new ResizeObserver(() => { this.placeTools(); this.scheduleRender(); });
+    this.observer.observe(this.$("viewer-panel"));
+    this.observer.observe(this.$("viewer-wrap"));
     this.renderToolbar();
     this.clear();
     this.renderKeyHints();
+  }
+  markChipEdges() {
+    const box = this.$("viewer-chips");
+    const rest = box.scrollWidth - box.clientWidth;
+    box.classList.toggle("more-left", box.scrollLeft > 1);
+    box.classList.toggle("more-right", rest - box.scrollLeft > 1);
+  }
+  placeTools() {
+    this.markChipEdges();
+    const width = this.$("viewer-panel").clientWidth;
+    if (!width) return;
+    const cfg = USER_SETTINGS.viewerTools;
+    const full = width >= cfg.fullWidth;
+    const wide = full || (width >= cfg.rowWidth && this.$("viewer-panel").clientHeight >= cfg.rowHeight);
+    const aimHome = full ? this.aimHome : this.toolsMenu;
+    if (this.aimEl.parentElement !== aimHome) aimHome.append(this.aimEl);
+    const home = wide ? this.toolsHome : this.toolsMenu;
+    this.$("viewer-nav").classList.toggle("two-rows", wide);
+    if (this.tools.parentElement === home) return;
+    home.prepend(this.tools);
+  }
+  isFitWidth() {
+    if (typeof this.fitWidth === "boolean") return this.fitWidth;
+    if (this.layoutMode !== "spread") return true;
+    const h = this.$("viewer-wrap").clientHeight;
+    return h > 0 && h < USER_SETTINGS.viewerFitWidthBelow;
   }
   renderKeyHints() {
     const sk = this.app.shortcuts;
@@ -5892,7 +6375,7 @@ class PageViewer {
         kbd.className = "key-hint";
         btn.append(kbd);
       }
-      kbd.textContent = sk.showHints ? ShortcutKeys.label(key) : "";
+      kbd.textContent = sk.showHints || (sk.showHints === null && btn.closest("#viewer-state, #viewer-aim-nav")) ? ShortcutKeys.label(key) : "";
       btn.title = `${t.keyActions[btn.dataset.key] || btn.title.split("（キー")[0]}${key ? `（キー：${ShortcutKeys.label(key)}）` : ""}`;
     }
   }
@@ -5905,6 +6388,10 @@ class PageViewer {
   renderToolbar() {
     const t = USER_SETTINGS.text;
     for (const b of this.$("viewer-layout").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.layout === this.layoutMode));
+    const fit = this.isFitWidth();
+    this.$("viewer-wrap").classList.toggle("fit-width", fit);
+    this.$("viewer-fit-width").setAttribute("aria-pressed", String(fit));
+    this.$("viewer-zoom-label").setAttribute("aria-pressed", String(!fit));
     this.$("viewer-zoom-label").textContent = this.zoomIndex === 0 ? t.zoomFit : `${Math.round(this.zoom() * 100)}%`;
     this.$("viewer-zoom").querySelector('[data-zoom="-1"]').disabled = this.zoomIndex === 0;
     this.$("viewer-zoom").querySelector('[data-zoom="1"]').disabled = this.zoomIndex >= USER_SETTINGS.zoomLevels.length - 1;
@@ -5936,6 +6423,7 @@ class PageViewer {
     this.spreadEl.hidden = true;
     this.spreadEl.replaceChildren();
     for (const id of ["viewer-chips", "viewer-foot", "viewer-ai", "viewer-rules", "viewer-pending", "viewer-state"]) this.$(id).hidden = true;
+    this.$("chip-count").textContent = "";
     this.$("viewer-goto-note").textContent = "";
     this.renderHead();
     this.renderNav();
@@ -5943,7 +6431,8 @@ class PageViewer {
   }
   renderHead() {
     const t = USER_SETTINGS.text;
-    this.$("viewer-bar").hidden = !this.result && !this.total();
+    const index = this.result ? this.app.results.indexOf(this.result) : -1;
+    this.$("viewer-count").textContent = index < 0 ? "" : t.termCount(index + 1, this.app.results.length);
     this.$("viewer-term").textContent = this.result ? this.result.entry.term : t.viewerNoTerm;
     this.$("viewer-term").classList.toggle("none", !this.result);
     this.$("viewer-font").hidden = !this.result;
@@ -5972,6 +6461,7 @@ class PageViewer {
     this.$("viewer-empty").hidden = false;
     this.spreadEl.hidden = true;
     for (const id of ["viewer-chips", "viewer-foot", "viewer-ai", "viewer-state"]) this.$(id).hidden = true;
+    this.$("chip-count").textContent = "";
     this.renderNav();
   }
   hitIndices() {
@@ -6145,20 +6635,28 @@ class PageViewer {
     box.hidden = false;
   }
   renderChips() {
-    if (!this.result) { this.$("viewer-chips").hidden = true; return; }
+    if (!this.result) { this.$("viewer-chips").hidden = true; this.$("chip-count").textContent = ""; return; }
+    const t = USER_SETTINGS.text;
     const opts = this.app.currentOptions;
     const suggested = new Set(this.result.aiSuggestions(opts).map((s) => s.pageNo));
     const chips = this.result.allPages(opts).map((p) => {
       const b = document.createElement("button");
       b.dataset.page = p;
       b.className = `${this.result.stateOf(p, opts)}${suggested.has(p) ? " ai-diff" : ""}${this.result.onPage(p).length ? "" : " nohit"}`;
+      const state = this.result.stateOf(p, opts);
       b.textContent = `p.${PageNo.label(p)}`;
-      if (this.result.stateOf(p, opts) === "pending") b.title = this.result.pendingTag(p).label;
+      b.title = [t.stateName[state], state === "pending" ? this.result.pendingTag(p).label : ""].filter(Boolean).join("：");
+      b.setAttribute("aria-label", `${b.textContent} ${b.title}`);
       if (p === this.pageNo) b.setAttribute("aria-current", "true");
       return b;
     });
     this.$("viewer-chips").replaceChildren(...chips);
     this.$("viewer-chips").hidden = !chips.length;
+    const current = chips.find((b) => b.hasAttribute("aria-current"));
+    const box = this.$("viewer-chips");
+    this.$("chip-count").textContent = chips.length ? t.chipCount(chips.indexOf(current) + 1, chips.length) : "";
+    this.markChipEdges();
+    if (current) box.scrollLeft = current.offsetLeft - box.offsetLeft - (box.clientWidth - current.offsetWidth) / 2;
   }
   spreadIndices(pageIndex) {
     if (this.layoutMode !== "spread") return [pageIndex];
@@ -6169,7 +6667,6 @@ class PageViewer {
   renderNav() {
     const t = USER_SETTINGS.text;
     const total = this.total();
-    this.$("viewer-nav").hidden = !total;
     this.$("viewer-page-prev").disabled = this.pdfTarget(-1) === null;
     this.$("viewer-page-next").disabled = this.pdfTarget(1) === null;
     const hasHits = this.hitIndices().length > 0;
@@ -6222,11 +6719,16 @@ class PageViewer {
     this.spreadEl.hidden = false;
     this.$("viewer-foot").hidden = false;
     const wrap = this.$("viewer-wrap");
+    if (!wrap.clientWidth) { this.waitingLayout = true; return; }
+    if (this.waitingLayout) { this.waitingLayout = false; keepScroll = false; }
+    this.renderToolbar();
+    const fit = this.isFitWidth();
     const scroll = { left: wrap.scrollLeft, top: wrap.scrollTop };
     const indices = this.spreadIndices(pageIndex);
     const pad = USER_SETTINGS.viewerChrome;
-    const maxW = ((wrap.clientWidth - pad.side) / indices.length) * this.zoom();
-    const maxH = (wrap.clientHeight - pad.vertical) * this.zoom();
+    const pageW = (wrap.clientWidth - pad.side) / indices.length;
+    const maxW = (fit ? Math.min(pageW, USER_SETTINGS.viewerFitWidthMax) : pageW) * this.zoom();
+    const maxH = fit ? Number.MAX_SAFE_INTEGER : (wrap.clientHeight - pad.vertical) * this.zoom();
     const doc = this.spreadEl.ownerDocument;
     const stages = indices.map((idx) => {
       const stage = doc.createElement("div");
@@ -6251,8 +6753,8 @@ class PageViewer {
   }
   scrollToHit(pageIndex) {
     const wrap = this.$("viewer-wrap");
-    if (this.zoomIndex === 0) { wrap.scrollTo(0, 0); return; }
-    const hit = this.spreadEl.querySelector(`.page-stage[data-page-index="${pageIndex}"] .hit`);
+    if (this.zoomIndex === 0 && !this.isFitWidth()) { wrap.scrollTo(0, 0); return; }
+    const hit = this.spreadEl.querySelector(`.page-stage[data-page-index="${pageIndex}"] .hit.aim`) || this.spreadEl.querySelector(`.page-stage[data-page-index="${pageIndex}"] .hit`);
     if (!hit) { wrap.scrollTo(0, 0); return; }
     const w = wrap.getBoundingClientRect();
     const h = hit.getBoundingClientRect();
@@ -6298,6 +6800,7 @@ class PageViewer {
     }
     const hint = this.missingPage && has ? t.viewerHintMissing(this.pageNo) : this.pickMode ? t.pickHint(this.result.entry.term) : !this.result ? t.viewerHintNoTerm : this.pageNo === null ? t.viewerHintNoNombre : has ? t.viewerHint : t.viewerHintFree(this.result.entry.term);
     this.$("viewer-hint").textContent = hint;
+    this.$("viewer-foot").classList.toggle("plain", has && !this.missingPage && !this.pickMode && this.$("viewer-ai-apply").hidden);
   }
   refreshState() {
     if (!this.result) return;
@@ -6423,7 +6926,7 @@ class PageViewer {
     }
   }
   scrollToAim() {
-    if (this.zoomIndex === 0) return;
+    if (this.zoomIndex === 0 && !this.isFitWidth()) return;
     const el = this.spreadEl.querySelector(".hit.aim");
     if (!el) return;
     const wrap = this.$("viewer-wrap");
@@ -6636,9 +7139,18 @@ class PageViewer {
     const above = r.top - view.top - gap;
     if (h > below) {
       const up = above >= h || above > below;
-      const room = Math.max(USER_SETTINGS.menuMinHeight, up ? above : below);
-      if (h > room) { menu.style.maxHeight = `${room}px`; menu.style.overflowY = "auto"; }
-      if (up) menu.style.top = `${r.top - s.top - gap - Math.min(h, room)}px`;
+      const width = USER_SETTINGS.menuWidth + gap;
+      const beside = view.right - r.right > width ? r.right - s.left + gap : r.left - view.left > width ? r.left - s.left - width : null;
+      if (h > above && beside !== null) {
+        const room = Math.max(USER_SETTINGS.menuMinHeight, view.height - gap * 2);
+        if (h > room) { menu.style.maxHeight = `${room}px`; menu.style.overflowY = "auto"; }
+        menu.style.left = `${beside}px`;
+        menu.style.top = `${Math.max(view.top + gap, view.bottom - gap - Math.min(h, room)) - s.top}px`;
+      } else {
+        const room = Math.max(USER_SETTINGS.menuMinHeight, up ? above : below);
+        if (h > room) { menu.style.maxHeight = `${room}px`; menu.style.overflowY = "auto"; }
+        if (up) menu.style.top = `${r.top - s.top - gap - Math.min(h, room)}px`;
+      }
     }
     this.menu = menu;
     menu.querySelector("button")?.focus({ preventScroll: true });
@@ -6664,6 +7176,7 @@ class PageViewer {
   destroy() {
     for (const [el, ev, fn] of this.bindings) el.removeEventListener(ev, fn);
     this.cancelDrag();
+    this.observer.disconnect();
     clearTimeout(this.resizeTimer);
   }
 }
@@ -6735,7 +7248,7 @@ class ShortcutKeys {
     this.targets = new Map();
     this.recording = null;
     this.load();
-    this.showHints = !!Prefs.get("keyHints", false);
+    this.showHints = Prefs.get("keyHints", null);
     const scope = Prefs.get("keyScope", USER_SETTINGS.keyScopeDefault);
     this.scope = ShortcutKeys.SCOPES.includes(scope) ? scope : USER_SETTINGS.keyScopeDefault;
     this.unit = Prefs.get("keyUnit", USER_SETTINGS.keyUnitDefault) === "word" ? "word" : "style";
@@ -6906,7 +7419,7 @@ class ShortcutKeys {
     hints.className = "check";
     const hb = doc.createElement("input");
     hb.type = "checkbox";
-    hb.checked = this.showHints;
+    hb.checked = !!this.showHints;
     hb.addEventListener("change", () => { this.showHints = hb.checked; Prefs.set("keyHints", this.showHints); this.app.viewer?.renderKeyHints(); });
     const hbText = doc.createElement("span");
     hbText.textContent = t.keyShowHints;
@@ -7094,8 +7607,9 @@ class Activity {
     this.el("activity-cancel").disabled = true;
     for (const fn of list) fn();
   }
-  start(label, onCancel) {
+  start(label, onCancel, { inline } = {}) {
     this.busy++;
+    this.el("busy-layer").dataset.mode = inline ? "inline" : "block";
     this.cancels.push(onCancel || null);
     const btn = this.el("activity-cancel");
     btn.hidden = !this.cancels.some(Boolean);
@@ -7132,11 +7646,9 @@ class Activity {
     this.app.refreshButtons?.();
   }
   idle() {
-    const t = USER_SETTINGS.text;
-    const steps = t.steps;
-    const next = steps.findIndex((_, i) => !this.app.pipeline?.done.has(i));
+    this.el("busy-layer").dataset.mode = "";
     this.el("activity").dataset.state = "idle";
-    this.el("activity-label").textContent = next < 0 ? t.actIdleDone : t.actIdleNext(steps[next]);
+    this.el("activity-label").textContent = "";
     const bar = this.el("progress-bar");
     bar.parentElement.classList.remove("indeterminate");
     bar.style.width = "0%";
@@ -7144,6 +7656,55 @@ class Activity {
   }
   isBusy() {
     return this.busy > 0;
+  }
+}
+
+// ===== FILE QUEUE =====
+class FileQueue {
+  constructor(app) {
+    this.app = app;
+    this.box = UI.byId("busy-queue");
+    this.note = UI.byId("queue-note");
+    this.pick = UI.byId("queue-pick");
+    this.clearBtn = UI.byId("queue-clear");
+    this.active = false;
+    this.files = { xlsx: null, json: null };
+    this.handlers = {
+      pick: () => UI.byId("file-xlsx").click(),
+      clear: () => { this.files = { xlsx: null, json: null }; this.render(); }
+    };
+    this.pick.addEventListener("click", this.handlers.pick);
+    this.clearBtn.addEventListener("click", this.handlers.clear);
+  }
+  open(xlsx, json) {
+    this.files = { xlsx: xlsx || null, json: json || null };
+    this.active = true;
+    this.render();
+  }
+  add(xlsx, json) {
+    if (xlsx) this.files.xlsx = xlsx;
+    if (json) this.files.json = json;
+    this.render();
+  }
+  take() {
+    const files = this.files;
+    this.files = { xlsx: null, json: null };
+    this.active = false;
+    this.render();
+    return files;
+  }
+  render() {
+    const t = USER_SETTINGS.text;
+    const names = [this.files.xlsx, this.files.json].filter(Boolean).map((f) => f.name);
+    this.box.hidden = !this.active;
+    this.box.classList.toggle("waiting", names.length > 0);
+    this.note.textContent = names.length ? t.queueWaiting(names.join("、")) : t.queueHint;
+    this.pick.hidden = names.length > 0;
+    this.clearBtn.hidden = !names.length;
+  }
+  destroy() {
+    this.pick.removeEventListener("click", this.handlers.pick);
+    this.clearBtn.removeEventListener("click", this.handlers.clear);
   }
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -7167,17 +7728,6 @@ class Pipeline {
     this.pctEl.textContent = `${pct}%`;
   }
   render() {
-    const steps = USER_SETTINGS.text.steps;
-    const active = steps.findIndex((_, i) => !this.done.has(i));
-    this.listEl.replaceChildren(...steps.map((label, i) => {
-      const li = document.createElement("li");
-      li.dataset.state = this.done.has(i) ? "done" : i === active ? "active" : "";
-      const no = document.createElement("span");
-      no.className = "no";
-      no.textContent = i + 1;
-      li.append(no, label);
-      return li;
-    }));
     if (this.onChange) this.onChange();
   }
 }
@@ -7196,6 +7746,158 @@ class Prefs {
     try {
       localStorage.setItem(`sakuin:${key}`, JSON.stringify(value));
     } catch {}
+  }
+}
+
+// ===== POP MENUS =====
+class PopMenus {
+  constructor() {
+    this.targets = new Set();
+    this.handlers = {
+      click: (e) => {
+        const btn = e.target.closest?.("[data-pop]");
+        if (btn) { this.toggle(btn); return; }
+        const pop = e.target.closest?.(".pop");
+        if (!pop) { this.close(); return; }
+        if (e.target.closest("button:not([aria-pressed]):not([type=submit]):not([data-key]):not(#hit-colors-reset)")) this.close();
+      },
+      key: (e) => {
+        if (e.key !== "Escape" || !this.button) return;
+        const btn = this.button;
+        this.close();
+        btn.focus();
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    this.attach(document);
+  }
+  attach(doc) {
+    this.targets.add(doc);
+    doc.addEventListener("click", this.handlers.click);
+    doc.addEventListener("keydown", this.handlers.key, true);
+  }
+  detach(doc) {
+    this.close();
+    this.targets.delete(doc);
+    doc.removeEventListener("click", this.handlers.click);
+    doc.removeEventListener("keydown", this.handlers.key, true);
+  }
+  toggle(btn) {
+    const same = this.button === btn;
+    this.close();
+    if (same) return;
+    this.button = btn;
+    btn.setAttribute("aria-expanded", "true");
+    UI.byId(btn.dataset.pop).hidden = false;
+  }
+  close() {
+    if (!this.button) return;
+    this.button.setAttribute("aria-expanded", "false");
+    UI.byId(this.button.dataset.pop).hidden = true;
+    this.button = null;
+  }
+  destroy() {
+    for (const doc of [...this.targets]) this.detach(doc);
+  }
+}
+
+// ===== STEP SHELL =====
+class StepShell {
+  static VIEWS = ["load", "setup", null, "review", "save"];
+  constructor(app) {
+    this.app = app;
+    this.view = "load";
+    this.layout = document.querySelector(".layout");
+    this.list = UI.byId("filmstrip");
+    this.handlers = {
+      step: (e) => {
+        const btn = e.target.closest("button[data-view]");
+        if (btn) this.show(btn.dataset.view);
+      },
+      next: () => this.show("setup"),
+      save: () => this.show("save"),
+      ai: () => this.openSide("sec-ai"),
+      closeNotice: () => this.notice("")
+    };
+    this.bindings = [
+      [this.list, "click", this.handlers.step],
+      [UI.byId("btn-next"), "click", this.handlers.next],
+      [UI.byId("top-save-setup"), "click", this.handlers.save],
+      [UI.byId("btn-open-ai"), "click", this.handlers.ai],
+      [UI.byId("notice-close"), "click", this.handlers.closeNotice]
+    ];
+    for (const [el, ev, fn] of this.bindings) el.addEventListener(ev, fn);
+    this.show("load");
+  }
+  show(view) {
+    this.view = view;
+    this.layout.dataset.view = view;
+    const text = USER_SETTINGS.text.views[view];
+    UI.byId("view-title").textContent = text.title;
+    UI.byId("view-lead").textContent = text.lead;
+    this.app.folder.render();
+    this.render();
+  }
+  openSide(id) {
+    if (this.view !== "review") this.show("review");
+    this.app.folder.unfold("settings-panel");
+    const sec = UI.byId(id);
+    this.app.sections.open(sec);
+    sec.scrollIntoView({ block: "start" });
+  }
+  notice(text) {
+    UI.byId("notice-text").textContent = text;
+    UI.byId("notice").hidden = !text;
+  }
+  doneFlags() {
+    const has = (...keys) => keys.every((k) => this.app.pipeline.done.has(App.STEP[k]));
+    return [has("pdf", "excel"), has("nombre", "font"), has("run"), has("run", "save"), has("run", "save")];
+  }
+  render() {
+    const t = USER_SETTINGS.text;
+    const done = this.doneFlags();
+    const searching = this.app.searching;
+    this.list.replaceChildren(...t.steps.map((label, i) => {
+      const li = document.createElement("li");
+      const view = StepShell.VIEWS[i];
+      const el = document.createElement(view ? "button" : "span");
+      el.className = "step";
+      const current = view ? view === this.view && !searching : searching;
+      li.dataset.state = current ? "active" : done[i] ? "done" : "";
+      if (view) { el.dataset.view = view; el.title = t.stepOpen(label); }
+      if (current) el.setAttribute("aria-current", "step");
+      el.append(`${i + 1} ${label}`);
+      if (done[i]) {
+        const mark = document.createElement("small");
+        mark.textContent = t.stepDone;
+        el.append(mark);
+      }
+      li.append(el);
+      return li;
+    }));
+    UI.byId("next-hint").textContent = this.hint(done);
+    UI.byId("btn-next").disabled = !done[0];
+  }
+  hint(done) {
+    const t = USER_SETTINGS.text;
+    const app = this.app;
+    if (this.view === "load") {
+      if (done[0]) return t.nextLoadDone;
+      return t.nextLoad([!app.pipeline.done.has(App.STEP.pdf) && t.needPdf, !app.pipeline.done.has(App.STEP.excel) && t.needXlsx].filter(Boolean));
+    }
+    if (this.view === "save") {
+      if (!app.results.length) return t.nextSaveNone;
+      if (app.stale) return t.nextSaveStale;
+      return done[4] ? t.nextSaved : t.nextSave;
+    }
+    if (!done[0]) return t.nextLoad([!app.pipeline.done.has(App.STEP.pdf) && t.needPdf, !app.pipeline.done.has(App.STEP.excel) && t.needXlsx].filter(Boolean));
+    if (!app.nombreResult) return t.nextNombre;
+    if (!app.fontFilter?.selected.size) return t.nextFont;
+    return app.results.length ? t.nextRerun : t.nextRun;
+  }
+  destroy() {
+    for (const [el, ev, fn] of this.bindings) el.removeEventListener(ev, fn);
   }
 }
 
@@ -7243,11 +7945,11 @@ class LayoutSizer {
     this.root = document.documentElement;
     const cfg = USER_SETTINGS.panels;
     this.side = Prefs.get("sideWidth", cfg.sideDefault);
-    this.split = Prefs.get("splitPercent", cfg.splitDefault);
+    this.split = Prefs.get("reviewSplit", cfg.splitDefault);
     this.apply();
     const after = () => {
       Prefs.set("sideWidth", this.side);
-      Prefs.set("splitPercent", this.split);
+      Prefs.set("reviewSplit", this.split);
       this.app.viewer.scheduleRender();
     };
     this.resizers = [
@@ -7264,7 +7966,7 @@ class LayoutSizer {
           this.apply();
         },
         onReset: () => { this.split = cfg.splitDefault; this.apply(); },
-        onKey: (dir) => { this.split = this.clampSplit(this.split + dir * cfg.keyStepPercent); this.apply(); },
+        onKey: (dir) => { this.split = this.clampSplit((this.split ?? cfg.splitKeyStart) + dir * cfg.keyStepPercent); this.apply(); },
         onEnd: after
       })
     ];
@@ -7279,7 +7981,9 @@ class LayoutSizer {
   }
   apply() {
     this.root.style.setProperty("--side-w", `${this.clampSide(this.side)}px`);
-    this.root.style.setProperty("--split", `${this.split.toFixed(1)}%`);
+    this.root.toggleAttribute("data-split", this.split !== null);
+    if (this.split === null) this.root.style.removeProperty("--split");
+    else this.root.style.setProperty("--split", `${this.split.toFixed(1)}%`);
   }
   destroy() {
     this.resizers.forEach((r) => r.destroy());
@@ -7572,6 +8276,7 @@ class PanelDetacher {
     UI.docs.add(d);
     this.app.globalDrop?.attach(w);
     this.app.shortcuts?.attach(w);
+    this.app.menus?.attach(d);
     this.app.hitColors?.apply();
     const onHide = () => this.attach(id);
     const onResize = () => this.app.viewer.scheduleRender();
@@ -7593,6 +8298,7 @@ class PanelDetacher {
     UI.docs.delete(entry.d);
     this.app.globalDrop?.detach(entry.w);
     this.app.shortcuts?.detach(entry.w);
+    this.app.menus?.detach(entry.d);
     if (!entry.w.closed) entry.w.close();
     this.updateButtons();
     this.applyLayout();
@@ -7604,6 +8310,7 @@ class PanelDetacher {
   }
   applyLayout() {
     const w = USER_SETTINGS.detach.placeholderWidth;
+    this.app.viewer?.scheduleRender();
     const work = document.querySelector(".work");
     const layout = document.querySelector(".layout");
     const fw = USER_SETTINGS.panels.foldedWidth;
@@ -7613,7 +8320,7 @@ class PanelDetacher {
     const both = this.windows.has("result-panel") && this.windows.has("viewer-panel");
     work.style.gridTemplateColumns = both ? "minmax(0, 1fr) minmax(0, 1fr)" : r && v ? `${r}px ${v}px` : r ? `${r}px minmax(0, 1fr)` : v ? `minmax(0, 1fr) ${v}px` : "";
     const sw = size("settings-panel");
-    layout.style.gridTemplateColumns = sw ? `${sw}px minmax(0, 1fr)` : "";
+    layout.style.gridTemplateColumns = this.app.shell?.view === "review" && sw ? `${sw}px minmax(0, 1fr)` : "";
   }
   destroy() {
     for (const b of this.buttons) b.removeEventListener("click", this.onClick);
@@ -7625,7 +8332,7 @@ class PanelDetacher {
 class SectionFolder {
   constructor(root) {
     this.root = root;
-    this.closed = new Set(Prefs.get("closedSections", []));
+    this.closed = new Set(Prefs.get("closedSections", []).map((k) => String(k).replace(/^\d/, "")));
     this.secs = [...root.querySelectorAll(".psec")];
     for (const sec of this.secs) {
       const h = sec.querySelector(".psec-title");
@@ -7647,13 +8354,16 @@ class SectionFolder {
     this.render();
   }
   keyOf(sec) {
-    return sec.querySelector(".psec-title").textContent.trim();
+    return sec.querySelector(".psec-name").textContent.trim();
   }
   toggle(sec) {
     const k = this.keyOf(sec);
     if (this.closed.has(k)) this.closed.delete(k); else this.closed.add(k);
     Prefs.set("closedSections", [...this.closed]);
     this.render();
+  }
+  open(sec) {
+    if (this.closed.has(this.keyOf(sec))) this.toggle(sec);
   }
   render() {
     for (const sec of this.secs) {
@@ -7671,21 +8381,21 @@ class SectionFolder {
 class PanelFolder {
   constructor(app) {
     this.app = app;
-    this.folded = new Set();
+    this.folded = new Set(["settings-panel"]);
     Prefs.set("foldedPanels", []);
     this.onClick = (e) => {
       const btn = e.target.closest("[data-fold]");
       if (btn) { e.stopPropagation(); this.toggle(btn.dataset.fold); return; }
       const head = e.target.closest(".panel-head");
       const panel = head?.parentElement;
-      if (panel && this.folded.has(panel.id)) this.toggle(panel.id);
+      if (panel && this.has(panel.id)) this.toggle(panel.id);
     };
     this.heads = [...document.querySelectorAll("[data-fold]")].map((b) => b.closest(".panel-head"));
     for (const h of this.heads) h.addEventListener("click", this.onClick);
     this.render();
   }
   has(id) {
-    return this.folded.has(id);
+    return this.folded.has(id) && this.app.shell?.view === "review";
   }
   toggle(id) {
     if (this.folded.has(id)) this.folded.delete(id); else this.folded.add(id);
@@ -7703,10 +8413,10 @@ class PanelFolder {
     const t = USER_SETTINGS.text;
     for (const b of document.querySelectorAll("[data-fold]")) {
       const panel = UI.byId(b.dataset.fold);
-      const on = this.folded.has(b.dataset.fold);
+      const on = this.has(b.dataset.fold);
       panel?.classList.toggle("folded", on);
       const name = t.detachTitle[b.dataset.fold] || "";
-      b.textContent = on ? t.unfold : t.fold;
+      b.textContent = on ? t.unfold(name) : b.dataset.fold === "viewer-panel" ? t.foldRight : t.fold;
       b.title = on ? t.unfoldTitle(name) : t.foldTitle(name);
       b.setAttribute("aria-expanded", String(!on));
     }
@@ -7930,7 +8640,7 @@ class YomiPanel {
       fileUser: () => this.loadFile("user"),
       urlBase: () => Prefs.set("yomiUrl:base", this.$("yomi-url-base").value.trim()),
       urlUser: () => Prefs.set("yomiUrl:user", this.$("yomi-url-user").value.trim()),
-      filter: () => { this.app.view.filter = "yomi"; this.app.view.render(); },
+      filter: () => { this.app.view.filter = "yomi"; this.app.view.render(); this.app.shell.show("review"); },
       exportUser: () => this.exportUser(),
       sort: () => {
         Prefs.set("orderMode", this.$("opt-order").value);
@@ -8258,8 +8968,9 @@ class App {
     this.aiAbort = null;
     this.colorAbort = false;
     this.activity = new Activity(this);
+    this.searching = false;
     this.pipeline = new Pipeline(this.$("filmstrip"), this.$("progress-bar"), this.$("progress-pct"));
-    this.pipeline.onChange = () => { if (!this.activity.isBusy()) this.activity.idle(); };
+    this.pipeline.onChange = () => this.shell?.render();
     this.view = new ResultView(this);
     this.viewer = new PageViewer(this);
     this.editor = new AreaEditor(this);
@@ -8278,6 +8989,7 @@ class App {
     this.detacher = new PanelDetacher(this);
     this.folder = new PanelFolder(this);
     this.sections = new SectionFolder(this.$("settings-panel"));
+    this.menus = new PopMenus();
     this.hitColors = new HitColors(this);
     this.yomiDict = new YomiDict();
     this.yomiOn = () => this.yomiDict.has() || !!this.excel?.dataRoles?.has("yomi");
@@ -8286,7 +8998,7 @@ class App {
     this.pendingJson = null;
     this.yomiPanel = new YomiPanel(this);
     this.outputPanel = new OutputPanel(this);
-    this.$("tagline").textContent = USER_SETTINGS.text.tagline;
+    this.queue = new FileQueue(this);
     this.drops = [
       new FileDrop(this.$("drop-pdf"), this.$("file-pdf"), (files) => this.loadFiles(files)),
       new FileDrop(this.$("drop-xlsx"), this.$("file-xlsx"), (files) => this.loadFiles(files))
@@ -8348,6 +9060,7 @@ class App {
       pendingFilter: () => {
         this.view.filter = "pending";
         this.view.render();
+        this.shell.show("review");
       },
       pendingApply: (e) => {
         const btn = e.target.closest("button[data-pend]");
@@ -8381,6 +9094,9 @@ class App {
       [this.$("btn-run"), "click", this.handlers.run],
       [this.$("btn-save"), "click", this.handlers.save],
       [this.$("btn-rerun"), "click", this.handlers.run],
+      [this.$("top-save"), "click", this.handlers.save],
+      [this.$("top-save-pdf"), "click", this.handlers.savePdf],
+      [this.$("top-save-json"), "click", this.handlers.saveJson],
       [this.$("btn-save-pdf"), "click", this.handlers.savePdf],
       [this.$("btn-save-json"), "click", this.handlers.saveJson],
       [this.$("btn-load-json"), "click", this.handlers.loadJson],
@@ -8424,7 +9140,9 @@ class App {
     this.view.show(USER_SETTINGS.sample, true);
     this.renderAreaSummary();
     this.renderRangeNote();
+    for (const el of document.querySelectorAll(".pill")) this.setPill(el.id, el.dataset.state);
     this.activity.idle();
+    this.shell = new StepShell(this);
     this.refreshButtons();
   }
   hasUnsavedWork() {
@@ -8435,7 +9153,7 @@ class App {
     const t = USER_SETTINGS.text;
     const list = [...(files || [])];
     if (!list.length) return;
-    if (this.activity.isBusy() || this.aiAbort) { this.setStatus(t.dropBusy, true); return; }
+    if ((this.activity.isBusy() || this.aiAbort) && !this.queue.active) { this.setStatus(t.dropBusy, true); return; }
     const isPdf = (f) => /\.pdf$/i.test(f.name) || f.type === "application/pdf";
     const isXlsx = (f) => /\.xlsx$/i.test(f.name) || f.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     const isJson = (f) => /\.json$/i.test(f.name) || f.type === "application/json";
@@ -8449,12 +9167,22 @@ class App {
       this.setStatus(yomiFiles.length && !unknown.length ? t.yomiDropHere : t.dropUnknown(unknown.concat(yomiFiles).map((f) => f.name).join("、")), true);
       return;
     }
+    if (this.queue.active) {
+      this.queue.add(xlsx[0], jsons[0]);
+      if (pdfs.length) this.setStatus(t.queueNoPdf, true);
+      return;
+    }
     if ((pdfs.length || xlsx.length || jsons.length) && this.results.length && !(await ConfirmDialog.ask(document, { title: t.confirmLoadTitle, message: t.confirmLoad(this.hasUnsavedWork()), ok: t.confirmLoadOk }))) return;
-    if (pdfs.length) await this.loadPdf(pdfs[0]);
-    if (xlsx.length) await this.loadExcel(xlsx[0]);
-    if (jsons.length && !(await this.loadStateJson(jsons[0], xlsx.length > 0))) return;
-    await this.maybeAutoRestore();
     const notes = [];
+    let next = { xlsx: xlsx[0], json: jsons[0] };
+    if (pdfs.length) {
+      this.queue.open(next.xlsx, next.json);
+      try { await this.loadPdf(pdfs[0]); } finally { next = this.queue.take(); }
+      if (!this.pdfFile && (next.xlsx || next.json)) notes.push(this.$("status").textContent);
+    }
+    if (next.xlsx) await this.loadExcel(next.xlsx);
+    if (next.json && !(await this.loadStateJson(next.json, !!next.xlsx))) return;
+    await this.maybeAutoRestore();
     if (yomiFiles.length) notes.push(t.yomiDropHere);
     if (pdfs.length > 1) notes.push(t.dropManyPdf);
     if (unknown.length) notes.push(t.dropUnknown(unknown.map((f) => f.name).join("、")));
@@ -8524,10 +9252,14 @@ class App {
   setStatus(msg, isError = false) {
     const el = this.$("status");
     el.textContent = msg;
+    el.title = msg;
     el.classList.toggle("err", isError);
+    this.shell?.notice(isError ? msg : "");
   }
   setPill(id, state) {
-    this.$(id).dataset.state = state || "";
+    const el = this.$(id);
+    el.dataset.state = state || "";
+    el.querySelector(".pill-state").textContent = USER_SETTINGS.text.pillState[state || ""];
   }
   refreshButtons() {
     const busy = !!this.aiAbort || !!this.activity?.isBusy();
@@ -8553,6 +9285,8 @@ class App {
     this.$("btn-restore").hidden = !(this.pdfReady && this.excel.savedState && this.stateMismatch());
     this.$("btn-analyze-color").disabled = !this.pdfReady || (busy && !this.colorRunning);
     if (this.mappingProblem()) this.$("btn-save").disabled = true;
+    for (const [top, id] of [["top-save", "btn-save"], ["top-save-pdf", "btn-save-pdf"], ["top-save-json", "btn-save-json"]]) this.$(top).disabled = this.$(id).disabled;
+    this.shell?.render();
   }
   settingsChanged() {
     if (!this.results.length) { this.invalidateResults(); return; }
@@ -8571,6 +9305,7 @@ class App {
     this.clearStale();
     this.gen = (this.gen || 0) + 1;
     this.$("pending-box").hidden = true;
+    this.$("sec-pending").hidden = true;
     this.pendingGroups = [];
     this.textCache.clear();
     if (this.results.length) {
@@ -8590,6 +9325,7 @@ class App {
     this.nombreAreas.clear();
     this.searchAreas.clear();
     this.editor.spread = 0;
+    this.shell?.show("load");
     this.editor.seenModes.clear();
     this.colorAbort = true;
     for (const s of ["pdf", "judge", "nombre", "font"]) this.pipeline.set(App.STEP[s], false);
@@ -8628,6 +9364,7 @@ class App {
       const diag = PdfDiagnosis.evaluate(this.pdf);
       PdfDiagnosis.render(this.$("diagnosis"), diag, this.pdf);
       this.pipeline.set(App.STEP.judge, true);
+      this.editor.spread = Math.floor(this.editor.spreadCount() / 2);
       this.setPill("pill-pdf", diag.grade === "high" ? "ok" : diag.score > 0 ? "warn" : "down");
       this.setStatus("");
       if (diag.score > 0) {
@@ -8680,7 +9417,7 @@ class App {
     this.colorAbort = false;
     this.colorRunning = true;
     btn.textContent = t.colorStop;
-    this.activity.start(t.actColor, () => { this.colorAbort = true; });
+    this.activity.start(t.actColor, () => { this.colorAbort = true; }, { inline: true });
     try {
       const done = await this.pdf.analyzeColors((d, total) => {
         this.$("color-status").textContent = t.colorAnalyzing(d, total);
@@ -8807,6 +9544,7 @@ class App {
   }
   async loadExcel(file) {
     const t = USER_SETTINGS.text;
+    this.shell?.show("load");
     this.invalidateResults();
     this.termFonts.clear();
     this.termRules.clear();
@@ -8825,7 +9563,7 @@ class App {
       const pageWarn = this.pageListWarning();
       if (this.pendingJson) this.applyPendingJson();
       else if (pageWarn) this.setStatus(pageWarn, true);
-      else this.setStatus(st ? "" : listed && !this.nombreResult ? (this.listOrigin === "premade" ? t.proofReady : t.listBaseReady) : this.nombreResult || !this.pdfReady ? "" : t.needNombre);
+      else this.setStatus(st ? "" : listed && !this.nombreResult ? (this.listOrigin === "premade" ? t.proofReady : t.listBaseReady) : "");
     } catch (err) {
       console.error(err);
       this.entries = [];
@@ -9017,7 +9755,7 @@ class App {
     const t = USER_SETTINGS.text;
     const box = this.$("pending-box");
     const opts = this.currentOptions;
-    if (!opts?.listBase || !this.results.length) { box.hidden = true; this.pendingGroups = []; return; }
+    if (!opts?.listBase || !this.results.length) { box.hidden = true; this.$("sec-pending").hidden = true; this.pendingGroups = []; return; }
     const groups = new Map();
     const all = [];
     const terms = new Set();
@@ -9060,6 +9798,7 @@ class App {
       return row;
     }));
     box.hidden = false;
+    this.$("sec-pending").hidden = false;
   }
   async applyPendingGroup(idx, state) {
     const t = USER_SETTINGS.text;
@@ -9631,6 +10370,7 @@ class App {
       this.applyTermState(result, saved, true);
     }
     await this.recomputeAll(t.actRestore);
+    this.openFirstReview();
     this.renderStateBox();
     this.pipeline.set(App.STEP.save, true);
     this.setStatus(t.restored(this.results.length, missing));
@@ -9907,6 +10647,8 @@ class App {
     }
     const opts = this.readOptions();
     const token = { cancelled: false };
+    this.searching = true;
+    this.shell.render();
     this.activity.start(t.actPrepare, () => { token.cancelled = true; });
     this.setStatus(t.matching);
     await tick();
@@ -9954,20 +10696,32 @@ class App {
       this.pipeline.set(App.STEP.run, true);
       if (carry) {
         const idx = this.results.findIndex((r) => r.entry.row === keepRow);
-        if (idx >= 0) { this.selectTerm(idx); this.view.reveal(idx); }
+        if (!mode.auto) this.shell.show("review");
+        if (idx >= 0) { this.selectTerm(idx); this.view.reveal(idx); } else if (!mode.auto) this.openFirstReview();
         this.setStatus(mode.auto ? t.autoRerunDone(carried) : t.rerunDone(carried));
       } else {
+        if (!mode.restoring) this.openFirstReview();
         this.setStatus(opts.listBase ? t.doneListBase(this.entries.length, rows.reduce((n, r) => n + r.pendingCount, 0)) : t.done(this.entries.length, this.pdf.pages.length));
       }
     } finally {
+      this.searching = false;
       this.activity.end();
       this.refreshButtons();
     }
   }
+  openFirstReview() {
+    if (!this.results.length) return;
+    this.shell.show("review");
+    if (this.pendingGroups.length) this.shell.openSide("sec-pending");
+    const rows = this.view.rows;
+    const index = ["pending", "review", "none"].map((s) => rows.findIndex((r) => r.status === s)).find((i) => i >= 0) ?? 0;
+    this.selectTerm(index);
+    this.view.reveal(index);
+  }
   async recomputeAll(label) {
     const t = USER_SETTINGS.text;
     if (!this.results.length) return;
-    this.activity.start(label);
+    this.activity.start(label, null, { inline: true });
     const gen = this.gen;
     try {
       const rows = [];
@@ -10180,7 +10934,7 @@ class App {
     if (!targets.length) { this.setStatus(t.aiNothing); return; }
     Prefs.set("aiInstruction", instruction);
     this.aiAbort = new AbortController();
-    this.activity.start(t.actRule2, () => this.aiAbort?.abort());
+    this.activity.start(t.actRule2, () => this.aiAbort?.abort(), { inline: true });
     const gen = this.gen;
     let done = 0;
     let failed = 0;
@@ -10226,7 +10980,7 @@ class App {
     const targets = this.results.map((r, i) => [r, i]).filter(([r]) => r.occurrences.length && (scope === "all" || r.compute(this.currentOptions).status === "review"));
     if (!targets.length) { this.setStatus(t.aiNothing); return; }
     this.aiAbort = new AbortController();
-    this.activity.start(t.actAi, () => this.aiAbort?.abort());
+    this.activity.start(t.actAi, () => this.aiAbort?.abort(), { inline: true });
     const gen = this.gen;
     let done = 0;
     let failed = 0;
@@ -10415,6 +11169,8 @@ class App {
     this.llmPanel.destroy();
     this.detacher.destroy();
     this.folder.destroy();
+    this.shell.destroy();
+    this.menus.destroy();
     this.sections.destroy();
     this.hitColors.destroy();
     this.yomiPanel.destroy();
