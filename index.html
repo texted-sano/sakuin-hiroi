@@ -1502,7 +1502,7 @@ td.c-excluded { color: var(--hit-exclude-t); font-weight: 600; }
         <h3>読みと50音順</h3>
         <p class="lead">用語の読みを読みリストから流し込み、保存するExcelを読みの50音順に並べ替えられます。</p>
         <ul>
-          <li><b>読みリスト：</b>「5 保存」の「読みと50音順」で、読みリスト（1行に「語<code>TAB</code>読み」の .tsv／.csv／.txt）を読み込みます。アプリと同じフォルダに置いた <code>yomi-dict.tsv</code> を「ファイルを選ぶ」で選ぶか、GitHubに置いたファイルのURLを入れて「URLから取得」を押します。一度読み込んだリストはブラウザに記憶し、次回も使います。</li>
+          <li><b>読みリスト：</b>「5 保存」の「読みと50音順」で、読みリスト（1行に「語<code>TAB</code>読み」の .tsv／.csv／.txt）を読み込みます。標準のリスト（<code>yomi-dict.tsv</code> と <code>yomi-user.tsv</code>）は、GitHub PagesなどのWeb上でアプリを開くと、同じ場所から自動で読み込みます。パソコンの <code>index.html</code> を直接開いたときは、最初の1回だけ「ファイルを選ぶ」で選んでください。別のリストを使うときも、「ファイルを選ぶ」で選ぶか、URLを入れて「URLから取得」を押します。読み込んだリストはブラウザに記憶し、次回も使います。</li>
           <li><b>流し込みの順番：</b>手入力した読み → Excelの「読み」の列 → 自作の読みリスト → 基本の読みリスト → かなだけの用語はそのまま、の順に探します。括弧の中は除いて探します。</li>
           <li><b>読み不明：</b>どれにも当たらない用語は「読み不明」になります。結果の表の上の「読み不明」で絞り込み、詳細欄の「読み仮名」の「編集」を押して入力します。リストの語を組み合わせた候補が出ているときは、「使う」で採用できます。</li>
           <li><b>別読みあり：</b>リストにほかの読みもある語には「別読みあり」の札が付きます。札にマウスを重ねると、ほかの読みが出ます。</li>
@@ -1806,7 +1806,10 @@ const USER_SETTINGS = {
     dropChars: /[・･＝=―‐‑–—\-\s]/g,
     dropChar: /^[・･＝=―‐‑–—\-\s]$/,
     githubBlob: /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/,
-    exportName: "yomi-user.tsv"
+    exportName: "yomi-user.tsv",
+    autoFiles: { base: "yomi-dict.tsv", user: "yomi-user.tsv" },
+    pagesHost: /^([^.]+)\.github\.io$/,
+    idleWaitMs: 400
   },
   sortFill: "FFDDEBF7",
   yomiUnknownFill: "FFFCE4D6",
@@ -2520,12 +2523,18 @@ const USER_SETTINGS = {
     yomiCleared: (term) => `「${term}」の手入力の読みを消し、辞書などからの読みに戻しました。`,
     yomiSlot: { base: "基本の読みリスト", user: "自作の読みリスト" },
     yomiSlotNone: "未設定",
+    yomiSlotLocal: "未設定（「ファイルを選ぶ」で、アプリと同じフォルダの辞書を一度選んでください。次回からは自動で使います）",
+    yomiNeedUrl: "読みリストのURLを入力してください（GitHubのファイルのURL、またはraw.githubusercontent.comのURL）。",
+    yomiAutoLoading: "自動で読み込んでいます…（ほかの操作を続けられます）",
+    yomiAutoFailed: "自動で読み込めませんでした。ネットの接続を確かめてアプリを開き直すか、「ファイルを選ぶ」で読み込んでください。",
+    yomiAutoOff: "外しています。使うときは「ファイルを選ぶ」か「URLから取得」で読み込んでください。",
+    yomiAutoInfo: (name, n, at) => `${name}（${n.toLocaleString()}語、${at}に自動で読み込み）`,
+    yomiAutoEmpty: "標準の自作リストには、まだ語がありません。手入力した読みを書き出すと、ここに入ります。",
     yomiSlotInfo: (name, n, at) => `${name}（${n.toLocaleString()}語、${at}に読み込み）`,
     yomiLoading: (slot) => `${slot}を読み込み中…`,
     yomiLoaded: (slot, n) => `${slot}を読み込みました（${n.toLocaleString()}語）。`,
     yomiLoadError: (slot, detail) => `${slot}を読み込めませんでした（${detail}）。`,
     yomiEmpty: "語と読みの行が見つかりません。1行に「語<TAB>読み」の形で書いたファイル（.tsv／.csv／.txt）を選んでください。",
-    yomiNeedUrl: "読みリストのURLを入力してください（GitHubのファイルのURL、またはraw.githubusercontent.comのURL）。",
     yomiCleared2: (slot) => `${slot}を外しました。`,
     yomiStats: (c) => `読み：読みリストで一致 ${c.dict}・かな ${c.kana}・Excelの読み ${c.list}・手入力 ${c.manual}・不明 ${c.none}（候補あり ${c.cand}）`,
     yomiNoResults: "検索して転記すると、用語ごとに読みを流し込みます。",
@@ -10480,7 +10489,7 @@ class YomiDict {
   set(slot, record) {
     const map = YomiDict.parse(record.text);
     if (!map.size) throw new Error(USER_SETTINGS.text.yomiEmpty);
-    this.slots[slot] = { name: record.name, origin: record.origin, loadedAt: record.loadedAt, text: record.text, map };
+    this.slots[slot] = { name: record.name, origin: record.origin, loadedAt: record.loadedAt, url: record.url, sign: record.sign, text: record.text, map };
     this.version++;
     return map.size;
   }
@@ -10639,8 +10648,72 @@ class YomiPanel {
     this.$("yomi-url-base").value = Prefs.get("yomiUrl:base", "");
     this.$("yomi-url-user").value = Prefs.get("yomiUrl:user", "");
     this.$("opt-order").value = Prefs.get("orderMode", "");
+    this.autoState = {};
+    this.alive = true;
+    this.turns = { base: 0, user: 0 };
     this.render();
-    this.restoreCache();
+    this.restoreCache().then(() => this.autoLoad());
+  }
+  autoUrls(slot) {
+    const cfg = USER_SETTINGS.yomi;
+    const name = cfg.autoFiles[slot];
+    const saved = YomiDict.rawUrl(Prefs.get(`yomiUrl:${slot}`, ""));
+    if (saved) return [saved];
+    if (!location.protocol.startsWith("http")) return [];
+    const urls = [new URL(name, location.href).href];
+    const owner = location.hostname.match(cfg.pagesHost)?.[1];
+    const repo = location.pathname.split("/").filter(Boolean)[0];
+    if (owner) urls.push(`https://raw.githubusercontent.com/${owner}/${repo && !repo.includes(".") ? repo : location.hostname}/HEAD/${name}`);
+    return urls;
+  }
+  static signature(res) {
+    return ["etag", "last-modified", "content-length"].map((k) => res.headers.get(k) || "").join("|");
+  }
+  async fetchAuto(slot, known) {
+    let failure = null;
+    for (const url of this.autoUrls(slot)) {
+      try {
+        if (known?.url === url && known.sign?.replaceAll("|", "")) {
+          const head = await fetch(url, { method: "HEAD", cache: "no-cache" });
+          if (head.ok && YomiPanel.signature(head) === known.sign) return null;
+        }
+        const res = await fetch(url, { cache: "no-cache" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        if (/^\s*</.test(text)) throw new Error("HTML");
+        if (!text.split(/\r?\n/).some((l) => l.trim() && !l.startsWith("#"))) return { empty: true };
+        return { name: YomiDict.fileName(url), origin: "auto", url, sign: YomiPanel.signature(res), text };
+      } catch (err) {
+        failure = err;
+      }
+    }
+    throw failure;
+  }
+  async idle() {
+    const app = this.app;
+    while (this.alive && (app.activity.isBusy() || app.aiAbort || app.view?.editing || document.querySelector("dialog[open]"))) await new Promise((done) => setTimeout(done, USER_SETTINGS.yomi.idleWaitMs));
+  }
+  async autoLoad() {
+    await Promise.all(USER_SETTINGS.yomi.slots.map(async (slot) => {
+      const info = this.app.yomiDict.info(slot);
+      if (Prefs.get(`yomiOff:${slot}`, false) || (info && info.origin !== "auto") || !this.autoUrls(slot).length) return;
+      const turn = this.turns[slot];
+      if (!info) { this.autoState[slot] = "loading"; this.render(); }
+      let state = "";
+      try {
+        let record = await this.fetchAuto(slot, info);
+        if (record?.empty) { record = null; state = "empty"; }
+        if (record) await (this.queue = (this.queue || Promise.resolve()).then(async () => {
+          await this.idle();
+          if (this.alive && turn === this.turns[slot]) await this.store(slot, record, true);
+        }));
+      } catch (err) {
+        if (!info) state = "failed";
+      }
+      if (turn !== this.turns[slot]) return;
+      this.autoState[slot] = state;
+      this.render();
+    }));
   }
   slotName(slot) {
     return USER_SETTINGS.text.yomiSlot[slot];
@@ -10673,7 +10746,12 @@ class YomiPanel {
     const t = USER_SETTINGS.text;
     if (this.busy()) return;
     const url = YomiDict.rawUrl(this.$(`yomi-url-${slot}`).value);
-    if (!url) { this.app.setStatus(t.yomiNeedUrl, true); return; }
+    if (!url) {
+      Prefs.set(`yomiUrl:${slot}`, "");
+      if (this.autoUrls(slot).length) await this.loadStandard(slot);
+      else this.app.setStatus(t.yomiNeedUrl, true);
+      return;
+    }
     Prefs.set(`yomiUrl:${slot}`, this.$(`yomi-url-${slot}`).value.trim());
     const ctrl = new AbortController();
     this.app.activity.start(t.actYomiFetch, () => ctrl.abort());
@@ -10689,9 +10767,24 @@ class YomiPanel {
     } finally {
       this.app.activity.end();
     }
-    await this.store(slot, { name: YomiDict.fileName(url), origin: url, text });
+    await this.store(slot, { name: YomiDict.fileName(url), origin: "auto", url, text });
   }
-  async store(slot, record) {
+  async loadStandard(slot) {
+    const t = USER_SETTINGS.text;
+    this.app.activity.start(t.actYomiFetch);
+    let record = null;
+    try {
+      record = await this.fetchAuto(slot, null);
+    } catch (err) {
+      this.app.setStatus(t.yomiLoadError(this.slotName(slot), String(err?.message || err)), true);
+      return;
+    } finally {
+      this.app.activity.end();
+    }
+    if (record.empty) { this.app.setStatus(t.yomiAutoEmpty); return; }
+    await this.store(slot, record);
+  }
+  async store(slot, record, quiet) {
     const t = USER_SETTINGS.text;
     const rec = { ...record, loadedAt: new Date().toISOString() };
     let n = 0;
@@ -10706,13 +10799,19 @@ class YomiPanel {
     } catch (err) {
       console.error(err);
     }
-    this.app.setStatus(t.yomiLoaded(this.slotName(slot), n));
+    this.turns[slot] += quiet ? 0 : 1;
+    this.autoState[slot] = "";
+    if (!quiet) Prefs.set(`yomiOff:${slot}`, false);
+    if (!quiet) this.app.setStatus(t.yomiLoaded(this.slotName(slot), n));
     this.render();
+    if (quiet) await this.idle();
     this.app.onYomiChanged();
   }
   async clearSlot(slot) {
     if (this.busy() || !this.app.yomiDict.info(slot)) return;
     this.app.yomiDict.clear(slot);
+    this.turns[slot]++;
+    Prefs.set(`yomiOff:${slot}`, true);
     try {
       await YomiStore.remove(slot);
     } catch (err) {
@@ -10739,7 +10838,7 @@ class YomiPanel {
     const t = USER_SETTINGS.text;
     for (const slot of USER_SETTINGS.yomi.slots) {
       const info = this.app.yomiDict.info(slot);
-      this.$(`yomi-info-${slot}`).textContent = info ? t.yomiSlotInfo(info.name, info.map.size, new Date(info.loadedAt).toLocaleString("ja-JP")) : t.yomiSlotNone;
+      this.$(`yomi-info-${slot}`).textContent = info ? (info.origin === "auto" ? t.yomiAutoInfo : t.yomiSlotInfo)(info.name, info.map.size, new Date(info.loadedAt).toLocaleString("ja-JP")) : { loading: t.yomiAutoLoading, failed: t.yomiAutoFailed, empty: t.yomiAutoEmpty }[this.autoState[slot]] || (Prefs.get(`yomiOff:${slot}`, false) ? t.yomiAutoOff : this.autoUrls(slot).length ? t.yomiSlotNone : t.yomiSlotLocal);
       this.section.querySelector(`[data-yomi-clear="${slot}"]`).disabled = !info;
     }
     const view = this.app.view;
@@ -10751,6 +10850,7 @@ class YomiPanel {
     this.$("sort-note").textContent = t.orderNote[this.$("opt-order").value || "none"];
   }
   destroy() {
+    this.alive = false;
     for (const [el, ev, fn] of this.bindings) el.removeEventListener(ev, fn);
   }
 }
