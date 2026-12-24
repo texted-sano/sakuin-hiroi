@@ -519,6 +519,10 @@ td.c-pending { white-space: nowrap; }
 .hit.hold { --hc: var(--hit-hold-c); border-style: dashed; }
 .hit.exclude { --hc: var(--hit-exclude-c); border-style: dotted; }
 .hit.pending { --hc: var(--hit-pending-c); border-width: 3px; }
+.hit.open-left { border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.hit.open-right { border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.hit.open-top { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.hit.open-bottom { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .hit:hover:not(:disabled) { border-color: var(--hc); background: color-mix(in srgb, var(--hc) 28%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hc) 35%, transparent); }
 .hit.focus { animation: hit-pop .45s cubic-bezier(.2, .9, .3, 1.4) both, hit-ring 1.1s ease-out .45s 3; }
 .hit:not(.focus) { opacity: .75; }
@@ -590,13 +594,22 @@ input[type="text"].invalid { border-color: var(--danger); box-shadow: 0 0 0 1px 
 /* ===== STEPS ===== */
 .topbar { height: var(--topbar-h); gap: 12px; }
 .topbar h1 { margin: 0 4px 0 0; }
-.steps { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 2px; }
-.steps li { display: flex; align-items: center; }
-.steps li + li::before { content: "›"; color: var(--muted); padding: 0 2px; }
-.step { display: inline-flex; align-items: center; gap: 6px; min-height: var(--h-control); padding: 3px 10px; border-radius: var(--radius-s); background: transparent; color: var(--muted); font-size: 14px; font-weight: 500; white-space: nowrap; }
-.step small { font-size: 12px; font-weight: 700; color: var(--ok); }
-.steps li[data-state="active"] .step, .steps li[data-state="active"] .step:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.steps { list-style: none; margin: 0; padding: 0 0 0 16px; display: flex; align-items: center; gap: 24px; border-left: 1px solid var(--line-strong); }
+.steps li { position: relative; display: flex; align-items: center; }
+.steps li + li::before { content: ""; position: absolute; right: calc(100% + 10px); top: 50%; width: 7px; height: 7px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
+.step { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 14px 0 7px; border: 1px dashed var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.step:is(button):hover:not(:disabled) { background: var(--control); }
+.step-num { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--control-hover); font-size: 12px; font-weight: 700; }
+.step small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.steps li[data-state="done"] .step { border-style: solid; color: var(--ink); }
+.steps li[data-state="active"] .step, .steps li[data-state="active"] .step:hover:not(:disabled) { border: 1px solid var(--primary); background: var(--primary); color: var(--on-primary); font-weight: 700; }
+.steps li[data-state="active"] .step-num { background: var(--on-primary); color: var(--primary); }
 .steps li[data-state="active"] .step small { color: inherit; }
+.mid-text { display: block; }
+@supports (text-box: trim-both cap alphabetic) {
+  .mid-text { text-box: trim-both cap alphabetic; }
+  button > kbd.key-hint { display: block; padding: 4px; text-box: trim-both cap alphabetic; }
+}
 #status { flex: 1 1 0; min-width: 0; margin: 0; font-size: 12px; line-height: 1.4; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 #status.err { visibility: hidden; }
 .topbar button { flex: none; white-space: nowrap; }
@@ -799,7 +812,7 @@ td.c-excluded { color: var(--hit-exclude-t); font-weight: 600; }
 /* ===== HISTORY / AUTOSAVE / HELP ===== */
 .edit-history { display: flex; flex: none; gap: 4px; }
 .edit-history[hidden] { display: none; }
-.resume-box { flex: none; width: min(1152px, calc(100% - 48px)); margin: 20px auto 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line-strong); border-left: 4px solid var(--primary); border-radius: var(--radius-l); }
+.resume-box { flex: none; width: min(1152px, calc(100% - 48px)); margin: 20px auto 0; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-l); }
 .resume-box[hidden] { display: none; }
 .resume-box h2 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
 .resume-box ul { list-style: none; margin: 0 0 8px; padding: 0; max-height: 24vh; overflow-y: auto; }
@@ -810,6 +823,7 @@ td.c-excluded { color: var(--hit-exclude-t); font-weight: 600; }
 .resume-box button { flex: none; }
 .resume-box:not([hidden]) + .side-scroll { padding-top: 16px !important; }
 .hint .hint-error { display: block; margin-bottom: 10px; color: var(--danger); font-weight: 600; }
+#viewer-bar > .seg { margin-top: 1px; }
 #viewer-state { gap: 6px; padding-inline: 6px; }
 #viewer-state button { --hc: var(--hit-adopt-c); border: 2px solid var(--hc); border-radius: 2px; color: var(--ink); background: color-mix(in srgb, var(--hc) 16%, var(--surface)); background-clip: padding-box; }
 #viewer-state button[data-state="hold"] { --hc: var(--hit-hold-c); border-style: dashed; }
@@ -864,13 +878,21 @@ td.c-excluded { color: var(--hit-exclude-t); font-weight: 600; }
 /* ===== SMALL SCREENS ===== */
 @media (max-width: 1100px) {
   #status { display: none; }
-  .step { padding-inline: 6px; font-size: 13px; }
+  .steps { gap: 18px; padding-left: 10px; }
+  .steps li + li::before { right: calc(100% + 7px); width: 6px; height: 6px; }
+  .step { gap: 5px; padding: 0 9px 0 5px; font-size: 13px; }
   .layout:not([data-view="review"]) .side-scroll { grid-auto-flow: row; }
   .work { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
   .split-resizer { display: none; }
 }
-@media (max-width: 980px) {
+@media (max-width: 1240px) {
   .topbar h1 { display: none; }
+  .steps { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 1000px) {
+  .topbar { gap: 8px; }
+  .steps { gap: 4px; }
+  .steps li + li::before, .step small { display: none; }
 }
 </style>
 </head>
@@ -1229,9 +1251,9 @@ td.c-excluded { color: var(--hit-exclude-t); font-weight: 600; }
           <span class="viewer-count" id="viewer-count"></span>
           <span class="aim-slot" id="aim-slot"><span class="aim-label" id="viewer-aim" hidden></span></span>
           <div class="seg state-seg" id="viewer-state" role="group" aria-label="このページの扱い" hidden>
-            <button data-state="adopt" data-key="adopt">確定</button>
-            <button data-state="hold" data-key="hold">申し送り</button>
-            <button data-state="exclude" data-key="exclude">対象外</button>
+            <button data-state="adopt" data-key="adopt"><span class="mid-text">確定</span></button>
+            <button data-state="hold" data-key="hold"><span class="mid-text">申し送り</span></button>
+            <button data-state="exclude" data-key="exclude"><span class="mid-text">対象外</span></button>
             <button data-state="pending" data-key="pending" hidden>保留</button>
           </div>
           <div class="seg aim-nav" id="viewer-aim-nav" role="group" aria-label="語の移動" hidden>
@@ -1884,7 +1906,7 @@ const USER_SETTINGS = {
   hitPadPx: 3,
   boxLabelHeight: 20,
   autoRerunDelayMs: 400,
-  hitMergeGap: 0.004,
+  hitFrame: { sameLine: 0.5, inlineGap: 6, stackOverlap: 0.5, stackGap: 3, twin: 0.6, twinSize: 0.1 },
   menuMinHeight: 160,
   aimArrowSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4 6 18"/><path d="M6 8v10h10"/></svg>',
   legacySheets: ["校正結果"],
@@ -1924,7 +1946,7 @@ const USER_SETTINGS = {
   searchSeparators: "・･=＝―‐‑–—-",
   listPageSeparators: /[、，・･;；]/g,
   listPageBlank: /^[\s\-—―–ー‐−]*$/,
-  nombreSuggest: { margin: 0.14, lineTolerance: 0.5, gap: 0.006, sameX: 0.04, sameY: 0.015, minPages: 2, minRatio: 0.3, padX: 0.012, padY: 0.006 },
+  nombreSuggest: { margin: 0.14, lineTolerance: 0.5, gap: 0.006, maxGap: 0.012, sameX: 0.04, sameY: 0.015, minPages: 2, minRatio: 0.3, padX: 0.012, padY: 0.006 },
   editorDefaultTarget: { nombre: "left", area: "common" },
   titleSuffixes: ["首相", "大統領", "副大統領", "国王", "女王", "王妃", "皇帝", "皇后", "大王", "王", "教皇", "法王", "総統", "書記長", "主席", "国家主席", "首席", "将軍", "提督", "元帥", "博士", "氏", "夫人", "外相", "蔵相", "国務長官", "大使", "司令官", "総督", "枢機卿", "公", "卿", "師", "首長", "議長", "党首"],
   qualifierWindow: 24,
@@ -1972,7 +1994,7 @@ const USER_SETTINGS = {
   hitPad: { x: 0.15, y: 0.25 },
   blockGap: { sizeRatio: 1.3, sameLine: 0.5, inlineSpace: 0.8, lineJump: 2.5, lineSizeRatio: 1.1, shortLine: 1.5, nearLines: 3, endShort: 4 },
   grade: { high: 95, mid: 80, garbledWeight: 20, nonJapaneseThreshold: 0.2, nonJapanesePenalty: 0.3 },
-  radicalMap: { "⺟": "母", "⺠": "民", "⻁": "虎", "⻄": "西", "⻆": "角", "⻑": "長", "⻘": "青", "⻝": "食", "⻣": "骨", "⻤": "鬼", "⻨": "麦", "⻩": "黄", "⻫": "斉", "⻬": "斎", "⻭": "歯", "⻯": "竜", "⻲": "亀" },
+  radicalMap: { "⺟": "母", "⺠": "民", "⻁": "虎", "⻄": "西", "⻆": "角", "⻑": "長", "⻘": "青", "⻝": "食", "⻣": "骨", "⻤": "鬼", "⻨": "麦", "⻩": "黄", "⻫": "斉", "⻬": "斎", "⻭": "歯", "⻯": "竜", "⻲": "亀", "⼾": "戸", "⾭": "青", "⿈": "黄", "⿊": "黒" },
   patterns: {
     gothic: /goth|gothic|ゴシック|kaku|shingo|shinmgo|mgo(?=pr|pro|std|-)|新ゴ|丸ゴ|midashigo|ud.?go|jun|maru|sans|meiryo|kozgo|hirakaku|yugo|arial|helvetica|futo.?go|gbb|gb\d|-go|go-|gopro|gostd/i,
     mincho: /min|mincho|明朝|ryumin|ryu|kozmin|hiramin|yumin|serif|times|century|kyokasho|kyoukasho|教科書|kaisho|楷/i,
@@ -2681,7 +2703,7 @@ class TextNormalizer {
     return ch === TextNormalizer.GAP || ch === TextNormalizer.SPACE;
   }
   static fixRadicals(s) {
-    return String(s ?? "").replace(/[⺀-⻿]/g, (ch) => USER_SETTINGS.radicalMap[ch] || ch);
+    return String(s ?? "").replace(/[⺀-⿕]/g, (ch) => USER_SETTINGS.radicalMap[ch] || ch);
   }
   static normalize(s) {
     return TextNormalizer.fixRadicals(s).normalize("NFKC").replace(/[\s­​-‍﻿]+/g, "");
@@ -3179,6 +3201,21 @@ class PdfReader {
     if ([near(-1), near(1)].some((x) => x && Math.abs(x.end - a.end) < size * r.shortLine)) return false;
     return around.some((x) => x.end - a.end > size * r.endShort);
   }
+  static numberParts(it) {
+    const widths = [...it.s].map((ch) => (/[\u0001\u0002\x20-\x7e]/.test(ch) ? 0.5 : 1));
+    const unit = it.w / (widths.reduce((a, b) => a + b, 0) || 1);
+    const parts = [];
+    let x = it.x;
+    [...it.s].forEach((ch, i) => {
+      const digit = /[0-9]/.test(ch);
+      const w = widths[i] * unit;
+      const last = parts[parts.length - 1];
+      if (last && last.digit === digit) { last.s += ch; last.w += w; }
+      else parts.push({ s: ch, digit, x, y: it.y, w, h: it.h });
+      x += w;
+    });
+    return parts;
+  }
   static inRect(it, rect) {
     const cx = it.x + it.w / 2;
     const cy = it.y + it.h / 2;
@@ -3297,7 +3334,7 @@ class PdfReader {
         t = item.py - start * ch + ch * pad.y;
         b = item.py - end * ch - ch * pad.y;
       }
-      return { left: (l - d.x0) / d.width, right: (r - d.x0) / d.width, bottom: (b - d.y0) / d.height, top: (t - d.y0) / d.height };
+      return { left: (l - d.x0) / d.width, right: (r - d.x0) / d.width, bottom: (b - d.y0) / d.height, top: (t - d.y0) / d.height, vertical: item.vertical, em: { x: item.size / d.width, y: item.size / d.height } };
     });
   }
   contextAround(pageIndex, startRef, endRef, matched) {
@@ -3405,8 +3442,13 @@ class PdfReader {
   }
   numberInRect(pageIndex, rect) {
     if (!rect) return null;
-    const hits = (this.pages[pageIndex] || []).filter((it) => PdfReader.inRect(it, rect)).sort((a, b) => a.x - b.x || b.y - a.y);
-    return PageNo.find(hits.map((it) => TextNormalizer.strip(it.s)).join(""));
+    const hits = [];
+    for (const it of this.pages[pageIndex] || []) {
+      const whole = it.vertical || PageNo.parse(TextNormalizer.strip(it.s)) !== null;
+      for (const part of whole ? [it] : PdfReader.numberParts(it)) if (PdfReader.inRect(part, rect)) hits.push(part);
+    }
+    hits.sort((a, b) => a.x - b.x || b.y - a.y);
+    return PageNo.find(hits.map((part) => TextNormalizer.strip(part.s)).join(""));
   }
   cancelGroup(group) {
     for (const task of this.groupTasks.get(group) || []) task.cancel();
@@ -3722,10 +3764,18 @@ class NombreLocator {
   }
   static numbersOnPage(items) {
     const cfg = USER_SETTINGS.nombreSuggest;
-    const list = items.filter((it) => !it.ruby && !it.hidden && [it.y + it.h / 2].every((y) => y < cfg.margin || y > 1 - cfg.margin)).sort((a, b) => a.x - b.x);
+    const list = items.filter((it) => !it.ruby && !it.hidden && (it.y + it.h / 2 < cfg.margin || it.y + it.h / 2 > 1 - cfg.margin)).sort((a, b) => a.x - b.x);
+    const whole = NombreLocator.joinRuns(list.filter((it) => /^(?:[0-9]+|[^0-9]{1,3}[0-9]*)$/.test(TextNormalizer.strip(it.s))));
+    const digits = NombreLocator.joinRuns(list.filter((it) => !it.vertical).flatMap((it) => PdfReader.numberParts(it)).filter((part) => part.digit).sort((a, b) => a.x - b.x));
+    const same = (a, b) => Math.abs(a.y - b.y) < cfg.gap && a.left <= b.left + cfg.gap && a.right >= b.right - cfg.gap;
+    return whole.concat(digits.filter((d) => !whole.some((w) => same(w, d))).map((d) => ({ ...d, part: true })));
+  }
+  static joinRuns(list) {
+    const cfg = USER_SETTINGS.nombreSuggest;
     const runs = [];
     for (const it of list) {
-      const run = runs.find((r) => Math.abs(r.y - it.y) < it.h * cfg.lineTolerance && it.x - r.right < it.w * 0.5 + cfg.gap && it.x >= r.left);
+      const near = Math.min(it.w / Math.max(1, it.s.length), cfg.maxGap) + cfg.gap;
+      const run = runs.find((r) => Math.abs(r.y - it.y) < it.h * cfg.lineTolerance && it.x - r.right < near && it.x >= r.left);
       if (run) { run.s += it.s; run.right = Math.max(run.right, it.x + it.w); run.top = Math.max(run.top, it.y + it.h); run.bottom = Math.min(run.bottom, it.y); }
       else runs.push({ s: it.s, y: it.y, left: it.x, right: it.x + it.w, top: it.y + it.h, bottom: it.y });
     }
@@ -3733,7 +3783,7 @@ class NombreLocator {
   }
   static suggest(reader, layout) {
     const cfg = USER_SETTINGS.nombreSuggest;
-    const rects = { left: null, right: null };
+    const sides = {};
     for (const side of ["left", "right"]) {
       const clusters = [];
       let pages = 0;
@@ -3748,22 +3798,47 @@ class NombreLocator {
           k.list.push({ ...c, offset: c.value - i });
         }
       });
-      for (const g of clusters) {
-        const counts = new Map();
-        for (const c of g.list) counts.set(c.offset, (counts.get(c.offset) || 0) + 1);
-        g.good = g.list.filter((c) => counts.get(c.offset) > 1);
-      }
-      const best = clusters.sort((a, b) => b.good.length - a.good.length)[0];
-      if (!best || best.good.length < Math.max(cfg.minPages, pages * cfg.minRatio)) continue;
-      const clamp = (v) => Math.max(0, Math.min(1, v));
-      rects[side] = {
-        left: clamp(Math.min(...best.good.map((c) => c.left)) - cfg.padX),
-        right: clamp(Math.max(...best.good.map((c) => c.right)) + cfg.padX),
-        bottom: clamp(Math.min(...best.good.map((c) => c.bottom)) - cfg.padY),
-        top: clamp(Math.max(...best.good.map((c) => c.top)) + cfg.padY)
-      };
+      sides[side] = { clusters, min: Math.max(cfg.minPages, pages * cfg.minRatio), good: null };
     }
+    const steady = (c, counts) => counts.get(c.offset) > 1;
+    const fill = (test) => { for (const x of Object.values(sides)) x.good = x.good || NombreLocator.pickCluster(x.clusters.map((g) => ({ ...g, list: g.list.filter(test) })), steady, x.min); };
+    const borrow = () => {
+      for (const [side, other] of [["left", "right"], ["right", "left"]]) {
+        if (sides[side].good || !sides[other].good) continue;
+        const known = new Set(sides[other].good.map((c) => c.offset));
+        sides[side].good = NombreLocator.pickCluster(sides[side].clusters, (c) => known.has(c.offset), 1);
+      }
+    };
+    fill((c) => !c.part);
+    borrow();
+    if (!sides.left.good && !sides.right.good) {
+      fill(() => true);
+      borrow();
+    }
+    const rects = { left: NombreLocator.rectOf(sides.left.good), right: NombreLocator.rectOf(sides.right.good) };
     return rects.left || rects.right ? { common: null, ...rects } : null;
+  }
+  static pickCluster(clusters, test, min) {
+    const edge = (c) => Math.min(c.bottom, 1 - c.top);
+    let best = [];
+    for (const g of clusters) {
+      const counts = new Map();
+      for (const c of g.list) counts.set(c.offset, (counts.get(c.offset) || 0) + 1);
+      const good = g.list.filter((c) => test(c, counts));
+      if (good.length > best.length || (good.length && good.length === best.length && edge(good[0]) < edge(best[0]))) best = good;
+    }
+    return best.length >= min ? best : null;
+  }
+  static rectOf(list) {
+    if (!list) return null;
+    const cfg = USER_SETTINGS.nombreSuggest;
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    return {
+      left: clamp(Math.min(...list.map((c) => c.left)) - cfg.padX),
+      right: clamp(Math.max(...list.map((c) => c.right)) + cfg.padX),
+      bottom: clamp(Math.min(...list.map((c) => c.bottom)) - cfg.padY),
+      top: clamp(Math.max(...list.map((c) => c.top)) + cfg.padY)
+    };
   }
   static serial(total, first) {
     return { numbers: Array.from({ length: total }, (_, i) => i + first), estimated: new Set(), missing: [], jumps: [], found: total, total, serial: true };
@@ -4995,6 +5070,18 @@ class TermResult {
     if (page || opts?.listBase) return state;
     return this.occDefault(occ, opts);
   }
+  withTwins(occs) {
+    const keys = new Set(occs.map((o) => o.twinKey ?? o.key));
+    const pages = new Set(occs.map((o) => o.pageNo));
+    return [...pages].flatMap((p) => this.onPage(p)).filter((o) => keys.has(o.twinKey ?? o.key));
+  }
+  framed(opts) {
+    const seen = new Set();
+    return this.occurrences.filter((o) => {
+      const k = `${o.twinKey ?? o.key}|${this.wordState(o, opts)}`;
+      return !seen.has(k) && seen.add(k);
+    });
+  }
   hasWordStates(pageNo) {
     return this.occStates.size > 0 && this.onPage(pageNo).some((o) => this.occStates.has(o.key));
   }
@@ -5049,14 +5136,14 @@ class TermResult {
   }
   setOccState(occ, state, opts) {
     this.keepWordStates(occ.pageNo, opts);
-    this.occStates.set(occ.key, state);
+    for (const o of this.withTwins([occ])) this.occStates.set(o.key, state);
     this.overrides.delete(occ.pageNo);
     this.setState(occ.pageNo, this.derivedState(occ.pageNo, opts), opts, "manual");
   }
   setOccStates(occs, state, opts) {
     const pages = new Set(occs.map((o) => o.pageNo));
     for (const p of pages) this.keepWordStates(p, opts);
-    for (const o of occs) this.occStates.set(o.key, state);
+    for (const o of this.withTwins(occs)) this.occStates.set(o.key, state);
     for (const p of pages) {
       this.overrides.delete(p);
       this.setState(p, this.derivedState(p, opts), opts, "manual");
@@ -5319,33 +5406,73 @@ class IndexText {
   }
 }
 
+class HitFrame {
+  static of(boxes) {
+    const cfg = USER_SETTINGS.hitFrame;
+    const list = (boxes || []).map((b) => ({ ...b }));
+    const span = (b, axis) => (axis === "x" ? [b.left, b.right] : [b.bottom, b.top]);
+    const near = (a, b, axis, ratio, gap) => {
+      const cross = axis === "x" ? "y" : "x";
+      const [a0, a1] = span(a, cross);
+      const [b0, b1] = span(b, cross);
+      if (Math.min(a1, b1) - Math.max(a0, b0) < Math.min(a1 - a0, b1 - b0) * ratio) return false;
+      const [c0, c1] = span(a, axis);
+      const [d0, d1] = span(b, axis);
+      return Math.max(c0, d0) - Math.min(c1, d1) <= Math.max(a.em[axis], b.em[axis]) * gap;
+    };
+    const join = (test) => {
+      for (let i = 0; i < list.length; i++) {
+        for (let j = i + 1; j < list.length; j++) {
+          const a = list[i];
+          const b = list[j];
+          if (a.vertical !== b.vertical || !test(a, b)) continue;
+          list[i] = { ...HitFrame.union(a, b), vertical: a.vertical, em: { x: Math.max(a.em.x, b.em.x), y: Math.max(a.em.y, b.em.y) } };
+          list.splice(j, 1);
+          i = -1;
+          break;
+        }
+      }
+    };
+    join((a, b) => near(a, b, a.vertical ? "y" : "x", cfg.sameLine, cfg.inlineGap));
+    join((a, b) => near(a, b, a.vertical ? "x" : "y", cfg.stackOverlap, cfg.stackGap));
+    return list.map((b, i) => ({ left: b.left, right: b.right, top: b.top, bottom: b.bottom, vertical: b.vertical, from: i > 0, to: i < list.length - 1 }));
+  }
+  static union(a, b) {
+    return { left: Math.min(a.left, b.left), right: Math.max(a.right, b.right), top: Math.max(a.top, b.top), bottom: Math.min(a.bottom, b.bottom) };
+  }
+  static overlap(a, b) {
+    const area = (x) => Math.max(0, x.right - x.left) * Math.max(0, x.top - x.bottom);
+    const both = area({ left: Math.max(a.left, b.left), right: Math.min(a.right, b.right), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom) });
+    return both / (Math.max(area(a), area(b)) || 1);
+  }
+  static openSides(frame) {
+    return frame.vertical ? { top: frame.from, bottom: frame.to } : { left: frame.from, right: frame.to };
+  }
+  static markTwins(occs) {
+    const cfg = USER_SETTINGS.hitFrame;
+    const pages = new Map();
+    for (const o of occs) {
+      if (o.manual) continue;
+      if (!pages.has(o.pageIndex)) pages.set(o.pageIndex, []);
+      pages.get(o.pageIndex).push(o);
+    }
+    for (const list of pages.values()) {
+      if (list.length < 2) continue;
+      const kept = [];
+      for (const o of list) {
+        const box = o.boxes.length ? o.boxes.reduce((a, b) => HitFrame.union(a, b)) : null;
+        const twin = box && kept.find((k) => HitFrame.overlap(k.box, box) >= cfg.twin && Math.abs(k.size - o.style.size) <= k.size * cfg.twinSize);
+        if (twin) o.twinKey = twin.key;
+        else if (box) kept.push({ box, key: o.key, size: Number(o.style.size) });
+      }
+    }
+  }
+}
+
 class PdfMarker {
   static rgb(hex) {
     const m = String(hex || "").match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
     return m ? [1, 2, 3].map((i) => Math.round((parseInt(m[i], 16) / 255) * 1000) / 1000) : [1, 0, 0];
-  }
-  static mergeBoxes(boxes) {
-    const out = [];
-    for (const b of boxes) {
-      const hit = out.find((o) => {
-        const h = Math.min(o.top - o.bottom, b.top - b.bottom);
-        const w = Math.min(o.right - o.left, b.right - b.left);
-        const vOverlap = Math.min(o.top, b.top) - Math.max(o.bottom, b.bottom);
-        const hOverlap = Math.min(o.right, b.right) - Math.max(o.left, b.left);
-        const hGap = Math.max(o.left, b.left) - Math.min(o.right, b.right);
-        const vGap = Math.max(o.bottom, b.bottom) - Math.min(o.top, b.top);
-        return (vOverlap >= h * 0.5 && hGap <= h) || (hOverlap >= w * 0.5 && vGap <= w);
-      });
-      if (hit) {
-        hit.left = Math.min(hit.left, b.left);
-        hit.right = Math.max(hit.right, b.right);
-        hit.bottom = Math.min(hit.bottom, b.bottom);
-        hit.top = Math.max(hit.top, b.top);
-      } else {
-        out.push({ ...b });
-      }
-    }
-    return out;
   }
   static async labelImage(doc, text, color) {
     const cfg = USER_SETTINGS.pdfMark.label;
@@ -5363,6 +5490,12 @@ class PdfMarker {
     g.fillText(text, cfg.padX * cfg.scale, canvas.height / 2);
     const image = await doc.embedPng(canvas.toDataURL("image/png"));
     return { ref: image.ref, w: canvas.width / cfg.scale, h: canvas.height / cfg.scale };
+  }
+  static framePath(x, y, w, h, open = {}) {
+    const corners = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+    const sides = [open.bottom, open.right, open.top, open.left];
+    if (!sides.some(Boolean)) return `${x} ${y} ${w} ${h} re`;
+    return sides.map((cut, i) => (cut ? "" : `${corners[i].join(" ")} m ${corners[(i + 1) % 4].join(" ")} l`)).filter(Boolean).join(" ");
   }
   static addOutline(doc, pages, items) {
     const { PDFName, PDFDict, PDFNumber, PDFHexString } = PDFLib;
@@ -5451,7 +5584,7 @@ class PdfMarker {
           tag = `q ${img.w} 0 0 ${img.h} ${lx - box[0]} ${ly - box[1]} cm /Label Do Q `;
           resources.XObject = { Label: img.ref };
         }
-        const content = `${tag}q ${r} ${g} ${b} RG ${lw} w ${dash ? `[${dash.join(" ")}] 0 d ` : ""}${x1 - box[0] + lw / 2} ${y1 - box[1] + lw / 2} ${w - lw} ${h - lw} re S Q`;
+        const content = `${tag}q ${r} ${g} ${b} RG ${lw} w ${dash ? `[${dash.join(" ")}] 0 d ` : ""}${PdfMarker.framePath(x1 - box[0] + lw / 2, y1 - box[1] + lw / 2, w - lw, h - lw, m.open?.[k])} S Q`;
         const ap = ctx.register(ctx.stream(content, { Type: "XObject", Subtype: "Form", BBox: [0, 0, box[2] - box[0], box[3] - box[1]], Resources: resources }));
         const bs = dash ? { Type: "Border", W: lw, S: "D", D: dash } : { Type: "Border", W: lw, S: "S" };
         const annot = ctx.obj({
@@ -8271,7 +8404,7 @@ class PageViewer {
   aimList() {
     if (!this.result || this.pageIndex === null) return [];
     const seen = new Set();
-    const list = this.result.occurrences.filter((o) => o.pageIndex === this.pageIndex).sort((a, b) => a.order - b.order).filter((o) => !seen.has(o.key) && seen.add(o.key));
+    const list = this.result.framed(this.app.currentOptions).filter((o) => o.pageIndex === this.pageIndex).sort((a, b) => a.order - b.order).filter((o) => !seen.has(o.key) && seen.add(o.key));
     if (!list.length) return [];
     const state = this.result.stateOf(list[0].pageNo, this.app.currentOptions);
     const lead = list.find((o) => this.hitClass(o) === state) || list[0];
@@ -8355,7 +8488,7 @@ class PageViewer {
   syncAim() {
     if (!this.result || this.pageIndex === null) return;
     if (this.aimPage !== this.pageIndex || this.aimResult !== this.result) { this.resetAim(); return; }
-    const current = this.result.occurrences.filter((o) => o.pageIndex === this.pageIndex);
+    const current = this.result.framed(this.app.currentOptions).filter((o) => o.pageIndex === this.pageIndex);
     const keys = new Set(current.map((o) => o.key));
     const known = new Set(this.aimOrder.map((o) => o.key));
     const stale = this.aimOrder.some((o) => !current.includes(o)) || [...keys].some((k) => !known.has(k));
@@ -8375,10 +8508,9 @@ class PageViewer {
     const pad = USER_SETTINGS.hitPadPx;
     for (const occ of this.aimGroup()) {
       const stage = this.spreadEl.querySelector(`.page-stage[data-page-index="${occ.pageIndex}"]`);
-      const boxes = occ.boxes || [];
-      if (!stage || !boxes.length) continue;
-      const right = Math.max(...boxes.map((b) => b.right));
-      const top = Math.max(...boxes.filter((b) => b.right >= right - 1e-4).map((b) => b.top));
+      const frames = stage ? HitFrame.of(occ.boxes) : [];
+      if (!frames.length) continue;
+      const { right, top } = frames.reduce((a, b) => (b.right > a.right ? b : a));
       const el = stage.ownerDocument.createElement("span");
       el.className = `aim-arrow ${this.hitClass(occ)}`;
       el.setAttribute("aria-hidden", "true");
@@ -8425,30 +8557,6 @@ class PageViewer {
     this.showIndex(target);
     return true;
   }
-  static mergeBoxes(boxes) {
-    const eps = USER_SETTINGS.hitMergeGap;
-    const out = (boxes || []).map((b) => ({ left: b.left, right: b.right, top: b.top, bottom: b.bottom }));
-    const overlap = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0);
-    let merged = true;
-    while (merged) {
-      merged = false;
-      for (let i = 0; i < out.length && !merged; i++) {
-        for (let j = i + 1; j < out.length && !merged; j++) {
-          const a = out[i];
-          const b = out[j];
-          const vh = overlap(a.bottom, a.top, b.bottom, b.top) / Math.min(a.top - a.bottom, b.top - b.bottom || 1);
-          const hw = overlap(a.left, a.right, b.left, b.right) / Math.min(a.right - a.left, b.right - b.left || 1);
-          const row = vh > 0.5 && overlap(a.left - eps, a.right + eps, b.left, b.right) >= 0;
-          const col = hw > 0.5 && overlap(a.bottom - eps, a.top + eps, b.bottom, b.top) >= 0;
-          if (!row && !col) continue;
-          out[i] = { left: Math.min(a.left, b.left), right: Math.max(a.right, b.right), top: Math.max(a.top, b.top), bottom: Math.min(a.bottom, b.bottom) };
-          out.splice(j, 1);
-          merged = true;
-        }
-      }
-    }
-    return out;
-  }
   drawHits() {
     const t = USER_SETTINGS.text;
     const doc = this.spreadEl.ownerDocument;
@@ -8458,17 +8566,19 @@ class PageViewer {
     this.syncAim();
     const aimSet = new Set(this.aimGroup());
     const pad = USER_SETTINGS.hitPadPx;
+    const framed = new Set(this.result.framed(this.app.currentOptions));
     this.result.occurrences.forEach((occ, index) => {
       const stage = stages.get(occ.pageIndex);
-      if (!stage) return;
+      if (!stage || !framed.has(occ)) return;
       const cls = this.hitClass(occ);
       const focus = `${occ.pageNo === this.pageNo ? " focus" : ""}${aimSet.has(occ) ? " aim" : ""}`;
       const manual = occ.manual ? " manual" : "";
       const label = occ.manual ? occ.text : occ.word || this.result.entry.term;
-      for (const b of PageViewer.mergeBoxes(occ.boxes)) {
+      for (const b of HitFrame.of(occ.boxes)) {
         const btn = doc.createElement("button");
         btn.className = `hit ${cls}${focus}${manual}`;
         btn.dataset.occ = index;
+        for (const [side, open] of Object.entries(HitFrame.openSides(b))) btn.classList.toggle(`open-${side}`, open);
         btn.setAttribute("aria-label", t.hitLabel(label));
         btn.title = occ.manual ? t.menuHeadManual(label, occ.pageNo) : t.hitTitle(label, StyleRule.label(StyleRule.of(occ)));
         btn.style.left = `calc(${b.left * 100}% - ${pad}px)`;
@@ -8562,7 +8672,7 @@ class PageViewer {
     add("occ-adopt", t.stateAdopt, own === "adopt");
     add("occ-hold", t.stateHold, own === "hold");
     add("occ-exclude", t.stateExclude, own === "exclude");
-    const sameOnPage = this.result.occurrences.filter((o) => o.pageIndex === occ.pageIndex && StyleRule.sameHit(o, occ));
+    const sameOnPage = this.result.framed(this.app.currentOptions).filter((o) => o.pageIndex === occ.pageIndex && StyleRule.sameHit(o, occ));
     const psStates = new Set(sameOnPage.map((o) => this.hitClass(o)));
     const psState = psStates.size === 1 ? [...psStates][0] : null;
     if (!occ.manual) {
@@ -9817,12 +9927,16 @@ class StepShell {
       li.dataset.state = current ? "active" : done[i] ? "done" : "";
       if (view) { el.dataset.view = view; el.title = t.stepOpen(label); }
       if (current) el.setAttribute("aria-current", "step");
-      el.append(`${i + 1} ${label}`);
-      if (done[i]) {
-        const mark = document.createElement("small");
-        mark.textContent = t.stepDone;
-        el.append(mark);
-      }
+      const part = (tag, className, text) => {
+        const node = document.createElement(tag);
+        node.className = className;
+        node.textContent = text;
+        return node;
+      };
+      const num = part("span", "step-num", "");
+      num.append(part("span", "mid-text", String(i + 1)));
+      el.append(num, part("span", "mid-text", label));
+      if (done[i]) el.append(part("small", "mid-text", t.stepDone));
       li.append(el);
       return li;
     }));
@@ -13361,6 +13475,7 @@ class App {
         return true;
       });
     }
+    HitFrame.markTwins(occs);
     const result = new TermResult(source, occs, this.nombreResult, choice, {
       rules: () => this.rulesFor(entry.row),
       filterReason: (occ, fontChoice) => this.filterReason(occ, fontChoice),
@@ -13600,7 +13715,7 @@ class App {
     if ((scope === "style" || scope === "pagestyle") && !occ.manual) {
       const rule = StyleRule.of(occ);
       const onPage = scope === "pagestyle";
-      const targets = result.occurrences.filter((o) => StyleRule.sameHit(o, occ) && (!onPage || o.pageIndex === occ.pageIndex));
+      const targets = result.framed(opts).filter((o) => StyleRule.sameHit(o, occ) && (!onPage || o.pageIndex === occ.pageIndex));
       const pages = result.setOccStates(targets, state, opts);
       this.refreshTerm(this.selectedIndex);
       this.pipeline.set(App.STEP.save, false);
@@ -13806,14 +13921,15 @@ class App {
     const opts = this.currentOptions;
     const marks = [];
     for (const r of this.results) {
-      for (const occ of r.occurrences) {
+      for (const occ of r.framed(opts)) {
         const active = r.isActive(occ);
         const state = this.markState(r, occ);
         if (!want.has(state)) continue;
         const dims = this.pdf.dims[occ.pageIndex];
         if (!dims) continue;
         const pad = USER_SETTINGS.pdfMark.padPt;
-        const rects = PdfMarker.mergeBoxes(occ.boxes).map((b) => [dims.x0 + b.left * dims.width - pad, dims.y0 + b.bottom * dims.height - pad, dims.x0 + b.right * dims.width + pad, dims.y0 + b.top * dims.height + pad]);
+        const frames = HitFrame.of(occ.boxes);
+        const rects = frames.map((b) => [dims.x0 + b.left * dims.width - pad, dims.y0 + b.bottom * dims.height - pad, dims.x0 + b.right * dims.width + pad, dims.y0 + b.top * dims.height + pad]);
         if (!rects.length) continue;
         const reason = r.exclusionReason(occ);
         const override = r.overrides.get(occ.pageNo);
@@ -13824,6 +13940,7 @@ class App {
           term: r.entry.term,
           state,
           rects,
+          open: frames.map((b) => HitFrame.openSides(b)),
           color: PdfMarker.rgb(this.hitColors.colors[state]),
           subject: `${t.pdfMarkState[state]}：${r.entry.term}`,
           contents: t.pdfMarkContents(r.entry.term, occ.pageNo, t.pdfMarkState[state], detail)
@@ -13838,7 +13955,7 @@ class App {
     if (!this.results.length || this.activity?.isBusy()) { el.textContent = ""; return; }
     const want = this.pdfMarkStates();
     let n = 0;
-    for (const r of this.results) for (const occ of r.occurrences) if (want.has(this.markState(r, occ))) n++;
+    for (const r of this.results) for (const occ of r.framed(this.currentOptions)) if (want.has(this.markState(r, occ))) n++;
     el.textContent = USER_SETTINGS.text.pdfMarkHint(n);
   }
   download(blob, name) {
